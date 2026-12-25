@@ -1,0 +1,560 @@
+\chapter{SVM de margen blando}
+
+La formulación del modelo SVM de margen duro desarrollada anteriormente solo admite conjuntos de entrenamiento linealmente separables. Esta hipótesis sobre los datos resulta bastante restrictiva, pues suele dejar de cumplirse al trabajar con conjuntos de datos reales (de hecho, en casi cualquier base de datos que no sea de juguete hay ruido o datos atípicos, lo cual suele imposibilitar el uso del SVM de margen duro).
+
+\section{Formulación del SVM de margen blando}
+
+El SVM de margen blando surge como una relajación del modelo anterior que permite abordar problemas de clasificación binaria incluso cuando el conjunto de entrenamiento no es linealmente separable. Para esta primera sección, seguimos \parencite[sección~15.2]{shalev2014understanding}.
+
+Recordemos que, dado un conjunto de entrenamiento $S = \{(\vect{x}_i, y_i)\}_{i=1}^m$ linealmente separable,  el problema de optimización asociado al SVM de margen duro viene dado por
+
+\[
+\begin{aligned}
+    \min_{\vect{w},b}\quad & \frac{1}{2}\|\vect{w}\|^2\\
+    \text{s.a.}\quad &
+    y_i(\vect{w}\trans \vect{x}_i+b)\geq 1,
+    \qquad i=1,\ldots,m
+\end{aligned}
+\]
+
+Una forma natural de relajar estas condiciones consiste en admitir hiperplanos que, para algunas observaciones, incumplan las restricciones anteriores. Para ello, introducimos variables de holgura $\xi_1,\ldots,\xi_m\geq 0$,
+una por cada observación del conjunto de entrenamiento, y sustituimos las restricciones originales por las siguientes:
+
+\[
+y_i(\vect{w}\trans \vect{x}_i+b)\geq 1-\xi_i,
+\qquad i=1,\ldots,m.
+\]
+
+\Needspace{5\baselineskip}
+
+Por otro lado, notemos que aún tiene sentido considerar, dados $\vect{w} \in \mathbb{R}^D \setminus \{\vect{0}\}, \; b \in \mathbb{R}$ y denotando por $H$ al hiperplano que determinan, los hiperplanos auxiliares $H_1 = \{\vect{x} \in \mathbb{R}^D:\vect{w}\trans\vect{x}+b = 1\}, H_{-1} = \{\vect{x} \in \mathbb{R}^D:\vect{w}\trans\vect{x}+b = -1\}$ asociados. Recordemos que, en el SVM de margen duro, las restricciones imponían que no hubiera observaciones en la ``franja'' determinada por $H_1$ y $H_{-1}$ en torno a $H$ y, además, que en cada uno de los semiespacios a los que dan lugar estos hiperplanos auxiliares solo hubiera puntos de una misma clase. Por el contrario, el SVM de margen blando permite que haya observaciones dentro de esta ``franja'', incluso permitiendo observaciones mal clasificadas.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=0.95\textwidth
+    ]{comparacion_margen_duro_blando.pdf}
+    \caption{Comparación entre las restricciones del SVM
+    de margen duro y las del SVM de margen blando.}
+    \label{fig:comparacion_margenes}
+\end{figure}
+
+De este modo, en el SVM de margen blando deja de tener sentido considerar el margen $\gamma(H,S)$ como se definió en la versión anterior del modelo. Aquí, su ``papel'' lo juega el término $\frac{1}{\norm{\vect{w}}}$, que sigue siendo la distancia de $H$ a cualquiera de los hiperplanos auxiliares $H_1, H_{-1}$. Por tanto, la minimización de $\norm{\vect{w}}$ continúa favoreciendo una mayor separación entre estos hiperplanos, aunque ahora se permiten observaciones dentro de la región delimitada por ellos.
+
+Por otro lado, para tener control sobre el nivel de violación de las restricciones originales que estamos dispuestos a aceptar en soluciones del nuevo problema de optimización, introduciremos un nuevo término no negativo sumando en la función objetivo, $C\sum_{i=1}^m \xi_i$, donde $C > 0$ es una constante prefijada, un hiperparámetro. De este modo, en la función objetivo habrá dos términos compitiendo en la minimización: el término $\frac{1}{2}\norm{\vect{w}}^2$, cuya minimización favorece una mayor distancia entre los hiperplanos $H_1$ y $H_{-1}$ , y el término $C\sum_{i=1}^m \xi_i$, que penaliza las violaciones de las restricciones originales. Mientras que valores ``grandes'' de $C$ dan una mayor importancia a minimizar dichas violaciones, valores ``pequeños'' de $C$ favorecen la minimización de $\norm{\vect{w}}$. Llegamos, en consecuencia, al siguiente problema de optimización:
+
+\[
+\boxed{
+\begin{aligned}
+    \min_{\vect{w},b,\vect{\xi}}\quad &
+    \frac{1}{2}\|\vect{w}\|^2
+    +C\sum_{i=1}^{m}\xi_i\\
+    \text{s.a.}\quad &
+    y_i(\vect{w}\trans\vect{x}_i+b)\geq 1-\xi_i,
+    \qquad i=1,\ldots,m\\
+    &\xi_i\geq 0,
+    \qquad i=1,\ldots,m
+\end{aligned}
+}
+\]
+
+donde $\vect{w}\in\mathbb{R}^D$, $b\in\mathbb{R}$ y $\vect{\xi}=(\xi_1,\ldots,\xi_m)\in\mathbb{R}^m$.
+
+Observemos que, a diferencia de lo que sucede en el SVM
+de margen duro, en esta nueva
+formulación es posible que una solución óptima verifique
+$\vect{w}=\vect{0}$. En tal caso, la función de clasificación obtenida es
+constante y la interpretación geométrica anterior en
+términos de hiperplanos no resulta aplicable.
+
+\section{Tipo de problema de optimización. Optimalidad, puntos KKT y soluciones}
+
+Lo primero que vamos a probar es que este nuevo problema de optimización sigue siendo convexo. La comprobación es prácticamente idéntica a la que hicimos con el SVM de margen duro.
+
+\begin{proposicion}
+
+El problema de optimización
+
+\[
+\boxed{
+\begin{aligned}
+    \min_{\vect{w},b,\vect{\xi}}\quad &
+    \frac{1}{2}\|\vect{w}\|^2
+    +C\sum_{i=1}^{m}\xi_i\\
+    \text{s.a.}\quad &
+    y_i(\vect{w}\trans\vect{x}_i+b)\geq 1-\xi_i,
+    \qquad i=1,\ldots,m\\
+    &\xi_i\geq 0,
+    \qquad i=1,\ldots,m
+\end{aligned}
+}
+\]
+
+asociado al modelo SVM de margen blando es convexo.
+
+\end{proposicion}
+
+\begin{proof}
+
+Para nuestro problema SVM de margen blando, la función objetivo es
+
+\[
+f: \mathbb{R}^{D+1+m} \to \mathbb{R}, \quad f(\vect{w}, b, \vect{\xi}) = \frac{1}{2}\|\vect{w}\|^2
+    +C\sum_{i=1}^{m}\xi_i.
+\]
+
+Esta función es de clase $\mathcal{C}^2$ en
+$\R^{D+1+m}$ y su matriz hessiana respecto de
+$(\vect{w},b, \vect{\xi})$ es
+
+\[
+Hess(f)(\vect{w},b, \vect{\xi})=
+\begin{pmatrix}
+I_D & \vect{0}_{D \times (m+1)}\\
+\vect{0}_{(m+1) \times D} & \vect{0}_{(m+1) \times (m+1)}
+\end{pmatrix},
+\]
+
+donde $I_D$ denota la matriz identidad de orden $D$ y $\vect{0}_{k \times l}$ denota a la matriz nula de orden $k \times l$, $k, l \in \mathbb{N}$.
+Dicha matriz es semidefinida positiva, por lo que $f$ es convexa. Por otra parte, las restricciones de desigualdad
+vienen dadas por
+
+\[
+h_i(\vect{w},b, \vect{\xi})
+=1- \xi_i - y_i(\vect{w}\trans\vect{x}_i+b)\leq 0,
+\qquad i=1,\dots,m.
+\]
+\[
+\Tilde{h}_i(\vect{w},b, \vect{\xi})
+=- \xi_i \leq 0,
+\qquad i=1,\dots,m.
+\]
+
+Puesto que los valores $y_i$ y los vectores
+$\vect{x}_i$ son datos del conjunto de
+entrenamiento, las funciones $h_i, \Tilde{h}_i$ son afines respecto
+de las variables de decisión $(\vect{w},b, \vect{\xi})$ y,
+en consecuencia, convexas. Finalmente, el dominio del problema es
+$\Omega=\R^{D+1+m}$, que es un conjunto abierto
+y convexo, y no existen restricciones de igualdad.
+Por tanto, se cumplen todas las hipótesis de la
+definición de problema convexo.
+    
+\end{proof}
+
+Ahora, veamos que nuestro nuevo problema admite al menos una solución óptima global. La demostración es similar a la que vimos para el SVM de margen duro, pero hay algunas diferencias puesto que ya no contamos con la hipótesis de la separabilidad lineal.
+
+\begin{proposicion}[Existencia de solución óptima para el SVM de margen blando]
+
+Dados $m, D \in \mathbb{N}$ y $S = \{(\vect{x}_i, y_i) \}_{i=1}^m$ el conjunto de entrenamiento de una base de datos con observaciones de ambas clases, el problema de optimización siguiente admite al menos una solución óptima global para cada valor de $C > 0$:
+
+\[
+\boxed{
+\begin{aligned}
+    \min_{\vect{w},b,\vect{\xi}}\quad &
+    \frac{1}{2}\|\vect{w}\|^2
+    +C\sum_{i=1}^{m}\xi_i\\
+    \text{s.a.}\quad &
+    y_i(\vect{w}\trans\vect{x}_i+b)\geq 1-\xi_i
+    \qquad i=1,\ldots,m\\
+    &\xi_i\geq 0,
+    \qquad i=1,\ldots,m
+\end{aligned}
+}
+\]
+
+donde $\vect{w}\in\mathbb{R}^D$, $b\in\mathbb{R}$ y $\vect{\xi}=(\xi_1,\ldots,\xi_m)\in\mathbb{R}^m$.
+
+\end{proposicion}
+
+% \begin{proof}
+
+% Véase \parencite[proposición~3.7.5]{strasdat2023svm}.
+    
+% \end{proof}
+
+\begin{proof}
+
+Sea $\mathcal{F}$ la región factible del problema. En primer lugar, notemos que el punto
+\[
+(\vect{w}^0,b^0,\vect{\xi}^0)\coloneqq(\vect{0},0,\vect{1}),
+\]
+donde $\vect{1}=(1,\ldots,1)\in\R^m$, es factible; en efecto, para cada $i \in \{1,\ldots,m\}$,
+\[
+y_i((\vect{w}^0)\trans\vect{x}_i+b^0)=0=1-\xi_i^0,
+\qquad \xi_i^0=1\geq0.
+\]
+Por tanto, $\mathcal{F}\neq\emptyset$. Sea $c\coloneqq Cm$ y definamos el conjunto
+\[
+K\coloneqq\left\{(\vect{w},b,\vect{\xi})\in\mathcal{F}:
+\frac12\norm{\vect{w}}^2+
+C\sum_{i=1}^m\xi_i\leq c\right\}.
+\]
+Este conjunto es no vacío, pues
+$(\vect{w}^0,b^0,\vect{\xi}^0)\in K$, y es cerrado, dado que las restricciones que lo definen son desigualdades definidas por funciones continuas. Veamos que $K$ también es acotado. Sea
+$(\vect{w},b,\vect{\xi})\in K$. Como $C>0$ y $\xi_i\geq0$ para cada $i \in \{1,\dots,m\}$, tenemos que
+\[
+\frac12\norm{\vect{w}}^2\leq c,
+\qquad C\sum_{i=1}^m\xi_i\leq c.
+\]
+En consecuencia,
+\[
+\norm{\vect{w}}\leq\sqrt{2c},
+\qquad 0\leq\xi_i\leq\frac cC=m,
+\quad i=1,\ldots,m.
+\]
+Por tanto, $\vect{w}$ y $\vect{\xi}$ están acotados en $K$. Para acotar $b$, como el conjunto de entrenamiento contiene observaciones de ambas clases, existen índices $i_+, i_- \in \{1,\dots,m\}$ tales que
+\[
+y_{i_+}=1,\qquad y_{i_-}=-1.
+\]
+Por la factibilidad,
+\[
+\vect{w}\trans\vect{x}_{i_+}+b\geq1-\xi_{i_+},
+\qquad
+\vect{w}\trans\vect{x}_{i_-}+b\leq-1+\xi_{i_-}.
+\]
+Despejando $b$ y usando la desigualdad de Cauchy--Schwarz, obtenemos
+\[
+\begin{aligned}
+b&\geq1-\xi_{i_+}-\vect{w}\trans\vect{x}_{i_+}\\
+&\geq1-m-\sqrt{2c}\norm{\vect{x}_{i_+}}.
+\end{aligned}
+\]
+y, análogamente,
+\[
+\begin{aligned}
+b&\leq-1+\xi_{i_-}-\vect{w}\trans\vect{x}_{i_-}\\
+&\leq-1+m+\sqrt{2c}\norm{\vect{x}_{i_-}}.
+\end{aligned}
+\]
+Así, $b$ también está acotado en $K$, por lo que $K$ es acotado. Como $K$ es cerrado y acotado en $\R^{D+1+m}$, es compacto por el teorema de Heine--Borel. La función objetivo
+\[
+f(\vect{w},b,\vect{\xi})
+=\frac12\norm{\vect{w}}^2+C\sum_{i=1}^m\xi_i
+\]
+es continua y, por el teorema de Weierstrass, alcanza su mínimo en $K$. Sea
+$(\vect{w}^*,b^*,\vect{\xi}^*)\in K$ un punto donde se alcanza dicho mínimo. Pero este punto también minimiza $f$ en toda la región factible: si
+$(\vect{w},b,\vect{\xi})\in\mathcal{F}\setminus K$, entonces
+\[
+f(\vect{w},b,\vect{\xi})
+>c\geq f(\vect{w}^*,b^*,\vect{\xi}^*).
+\]
+Por tanto, $(\vect{w}^*,b^*,\vect{\xi}^*)$ es una solución óptima global del problema.
+    
+\end{proof}
+
+\Needspace{5\baselineskip}
+
+Lo próximo es ver que el problema satisface la condición de Slater. Esto será sencillo.
+
+\begin{proposicion}[Existencia de puntos KKT para el SVM de margen blando]
+
+El problema asociado al SVM de margen blando satisface la condición de Slater.
+En consecuencia, admite al menos un punto KKT y todo óptimo global
+satisface las condiciones KKT.
+
+\end{proposicion}
+
+\begin{proof}
+
+Consideremos el punto
+\[
+(\vect{w},b,\vect{\xi})\coloneqq(\vect{0},0,2\cdot\vect{1}),
+\]
+donde $\vect{1}=(1,\ldots,1)\in\R^m$.
+Este punto satisface estrictamente todas las restricciones
+de desigualdad, por lo que se verifica la condición de Slater.
+
+Dado que el problema es convexo y, por la proposición
+anterior, admite al menos una solución óptima global,
+el \cref{teo:slater-kkt} garantiza que todo óptimo
+global es un punto KKT. En particular, existe al menos
+un punto KKT.
+
+\end{proof}
+
+Combinando la proposición anterior con el \cref{teo-sufconv} de suficiencia de las condiciones KKT para problemas convexos, concluimos que un punto factible del problema SVM de margen blando es una solución óptima global si y solo si es un punto KKT.
+
+
+
+\section{Procedimiento de búsqueda de puntos KKT}
+
+Una vez justificada la equivalencia entre puntos KKT y soluciones óptimas globales, podemos particularizar el procedimiento de búsqueda de puntos KKT a nuestro problema SVM de margen blando. Procedemos de manera análoga a como hicimos para el SVM de margen duro. Nuevamente, destacamos que el siguiente procedimiento es de carácter teórico, en la práctica se suelen emplear otras vías para encontrar puntos KKT.
+
+\begin{enumerate}
+
+    \item Construimos la función lagrangiana asociada al problema. Introduciendo los multiplicadores $\alpha_1,\ldots,\alpha_m$ y $\beta_1,\ldots,\beta_m$, correspondientes, respectivamente, a las restricciones $h_i$ y $\Tilde{h}_i$ definidas anteriormente, obtenemos
+
+    \[
+    \begin{aligned}
+    \mathcal{L}(\vect{w},b,\vect{\xi},\vect{\alpha},\vect{\beta})
+    ={}& \frac12\norm{\vect{w}}^2
+    +C\sum_{i=1}^m\xi_i\\
+    &+\sum_{i=1}^m\alpha_i
+    \bigl[1-\xi_i-y_i(\vect{w}\trans\vect{x}_i+b)\bigr]\\
+    &-\sum_{i=1}^m\beta_i\xi_i.
+    \end{aligned}
+    \]
+
+    donde $\vect{\alpha}=(\alpha_1,\ldots,\alpha_m)$ y
+    $\vect{\beta}=(\beta_1,\ldots,\beta_m)$. Imponiendo la condición estacionaria respecto de $\vect{w}$, $b$ y $\vect{\xi}$, junto con la condición de holgura, obtenemos el sistema
+
+    \[
+    \left\{
+    \begin{aligned}
+    \vect{w}-\sum_{i=1}^m\alpha_i y_i\vect{x}_i
+    &=\vect{0}\\
+    \sum_{i=1}^m\alpha_i y_i&=0\\
+    C-\alpha_i-\beta_i&=0,
+    && i=1,\ldots,m\\
+    \alpha_i
+    \bigl[1-\xi_i-y_i(\vect{w}\trans\vect{x}_i+b)\bigr]
+    &=0,
+    && i=1,\ldots,m\\
+    \beta_i\xi_i&=0,
+    && i=1,\ldots,m
+    \end{aligned}
+    \right.
+    \]
+
+    \item Resolvemos el sistema anterior (numéricamente, si es que es posible) para obtener candidatos a puntos KKT. Este sistema consta de $D+1+3m$ ecuaciones y el mismo número de incógnitas, correspondientes a las $D$ componentes de $\vect{w}$, el escalar $b$, las $m$ variables de holgura $\xi_i$ y los $2m$ multiplicadores $\alpha_i$ y $\beta_i$.
+
+    \item Comprobamos cuáles de los candidatos obtenidos satisfacen las condiciones restantes, esto es, la condición de factibilidad
+
+    \[
+    \begin{aligned}
+    y_i(\vect{w}\trans\vect{x}_i+b)&\geq 1-\xi_i,\\
+    \xi_i&\geq 0,
+    \qquad i=1,\ldots,m.
+    \end{aligned}
+    \]
+
+    y la condición de signo
+
+    \[
+    \alpha_i\geq 0,\qquad
+    \beta_i\geq 0,
+    \qquad i=1,\ldots,m.
+    \]
+
+\end{enumerate}
+
+Los candidatos que satisfagan todas estas condiciones serán puntos KKT del problema SVM de margen blando y, por los resultados demostrados anteriormente, coincidirán exactamente con sus soluciones óptimas globales.
+
+\section{Implementación práctica y evaluación del SVM de margen blando}
+\label{sec:implementacion_svm_blando}
+
+Una vez estudiada la formulación del SVM de margen blando y las condiciones de optimalidad de su problema de optimización, vamos a aplicar este modelo a nuestra base de datos. Dado el fuerte desbalanceo entre ambas clases, compararemos el SVM de margen blando original, en el que todas las observaciones reciben la misma penalización, con una variante que asigna penalizaciones diferentes según la clase. 
+
+\Needspace{10\baselineskip}
+
+Aunque esta segunda versión no ha sido presentada con anterioridad, su introducción no presentará problemas debido a que se obtiene modificando ligeramente el modelo ya conocido.
+
+\subsection{Preparación de la base de datos}
+
+Recordemos que la base de datos contiene $470$ pacientes, de los cuales $70$ pertenecen a la clase positiva, correspondiente al fallecimiento durante el primer año, y $400$ a la negativa, correspondiente a la supervivencia. La variable respuesta se codifica, por tanto, como $y_i\in\{-1,1\}$, con $y_i=1$ para los fallecimientos. Para las variables explicativas, seguimos el procedimiento de codificación expuesto anteriormente (ver \cref{eq:codif}): las variables binarias toman valores $0$ y $1$, las variables cualitativas \texttt{PRE6} y \texttt{PRE14} se representan mediante enteros consecutivos y la variable, también cualitativa, \texttt{DGN} se codifica usando el método \textit{one-hot}. 
+
+A continuación, dividimos la base de datos en un conjunto de entrenamiento y otro de prueba mediante una partición aleatoria estratificada. El primero contiene el $80\%$ de las observaciones y el segundo el $20\%$ restante. La estratificación permite mantener las proporciones de las dos clases en ambos conjuntos.
+
+\subsection{Estandarización de las variables}
+\label{subsec:estandarizacion_svm}
+
+Antes de realizar cada uno de los entrenamientos, llevamos
+a cabo una estandarización de las $15$ variables explicativas distintas de los indicadores
+obtenidos mediante la codificación \textit{one-hot}. Dicha transformación viene dada por
+\[
+\widetilde{x}_{ij}=
+\frac{x_{ij}-\mu_j}{s_j},
+\qquad
+s_j=
+\begin{cases}
+\sigma_j, & \text{si } \sigma_j>0,\\
+1, & \text{si } \sigma_j=0,
+\end{cases}
+\]
+donde $\mu_j$ y $\sigma_j$ denotan, respectivamente,
+la media y la desviación típica de la coordenada $j$,
+calculadas exclusivamente con las observaciones
+utilizadas para entrenar el modelo.
+
+La finalidad de esta transformación es evitar que las diferencias de escala entre características, por ejemplo entre la edad y las variables binarias, influyan de forma negativa en el modelo. Esto resulta especialmente relevante para el SVM, puesto que tanto las restricciones del problema como la norma del vector $\vect{w}$ dependen de la representación numérica de los pacientes.
+
+\subsection{Comparación de dos formulaciones del SVM de margen blando}
+\label{subsec:comparacion_pesos_svm}
+
+\paragraph{Modelo sin ponderación.}
+La primera variante es exactamente el SVM de margen blando desarrollado en este capítulo, cuyo problema de optimización asociado es
+
+\[
+\boxed{
+\begin{aligned}
+\min_{\vect{w},b,\vect{\xi}}\quad
+&\frac12\norm{\vect{w}}^2+C\sum_{i=1}^{m}\xi_i\\
+\text{s.a.}\quad
+&y_i(\vect{w}\trans\vect{x}_i+b)\geq1-\xi_i,
+\quad i=1,\ldots,m\\
+&\xi_i\geq0,\quad i=1,\ldots,m
+\end{aligned}}
+\]
+
+En esta formulación, el parámetro $C>0$ establece la misma penalización para todas las observaciones, independientemente de la clase a la que pertenecen.
+
+\paragraph{Modelo con ponderación por clases.}
+Como la clase positiva representa una proporción mucho menor de los datos, puede ocurrir que con un hiperplano se cometa una cantidad considerable de errores de clasificación sobre los pacientes fallecidos sin que ello impida obtener una elevada proporción global de aciertos. Por ello, consideramos una segunda variante, en la que la penalización por las violaciones de las restricciones depende de la clase. El problema viene dado por
+
+\[
+\boxed{
+\begin{aligned}
+\min_{\vect{w},b,\vect{\xi}}\quad
+&\frac12\norm{\vect{w}}^2+
+\sum_{i=1}^{m}C_{y_i}\xi_i\\
+\text{s.a.}\quad
+&y_i(\vect{w}\trans\vect{x}_i+b)\geq1-\xi_i,
+\quad i=1,\ldots,m\\
+&\xi_i\geq0,\quad i=1,\ldots,m
+\end{aligned}}
+\]
+
+donde, si $m_{+1}$ y $m_{-1}$ son los números de observaciones de cada clase entre los $m$ pacientes utilizados para entrenar el modelo, los pesos son
+
+\[
+\omega_{+1}\coloneqq\frac{m}{2m_{+1}},
+\qquad
+\omega_{-1}\coloneqq\frac{m}{2m_{-1}},
+\]
+
+y se toma $C_{y_i}\coloneqq C\omega_{y_i}$. Por ejemplo, si entrenásemos el modelo usando el conjunto de entrenamiento al completo, obtendríamos
+
+\[
+\omega_{+1}=\frac{376}{2\cdot56}\approx3{,}3571,
+\qquad
+\omega_{-1}=\frac{376}{2\cdot320}=0{,}5875.
+\]
+
+En consecuencia, para un mismo $C$, la penalización correspondiente a un paciente fallecido resulta aproximadamente $5{,}71$ veces mayor que la correspondiente a un superviviente. Durante la validación cruzada, estos pesos se calculan en cada iteración utilizando únicamente las observaciones de entrenamiento de cada partición.
+
+Esta modificación mantiene la convexidad del problema de optimización y la validez de los resultados de existencia y optimalidad obtenidos anteriormente. No obstante, la ponderación no garantiza mejores predicciones a priori: podría aumentar la detección de fallecimientos a costa de clasificar incorrectamente a más supervivientes. Precisamente por ello compararemos ambas variantes.
+
+\subsection{Validación cruzada y selección del parámetro $C$}
+\label{subsec:validacion_cruzada_svm}
+
+En los dos modelos debemos escoger el valor del parámetro $C$. Para ello, utilizamos validación cruzada estratificada de cinco particiones, aplicada exclusivamente al conjunto de entrenamiento de $376$ pacientes. Para cada una de las dos variantes, consideraremos
+
+\[
+C \in\{0{,}001;\ 0{,}01;\ 0{,}1;\ 1;\ 10;\ 100\}.
+\]
+
+Así, se estudian $12$ configuraciones distintas, seis por cada versión del modelo, y cada una se entrena cinco veces por la validación cruzada, lo que supone un total de $60$ entrenamientos.
+
+\paragraph{Criterios de evaluación.}
+Dado el gran desbalanceo existente entre las clases, no utilizaremos la proporción total de aciertos (\textit{accuracy}) como criterio principal de selección de $C$. Por ejemplo, una función de clasificación que predijera siempre la supervivencia acertaría en $400$ de los $470$ pacientes de la base de datos, es decir, aproximadamente en un $85{,}1\%$, a pesar de no detectar ningún fallecimiento.
+
+Para evaluar los modelos, distinguimos los siguientes números de observaciones, tomando el fallecimiento como clase positiva: $TP$ (fallecidos correctamente identificados), $FN$ (fallecidos clasificados como supervivientes), $TN$ (supervivientes correctamente identificados) y $FP$ (supervivientes clasificados como fallecidos). Con esta convención, la llamada \textit{matriz de confusión} es
+
+\[
+\begin{pmatrix}
+TN & FP\\
+FN & TP
+\end{pmatrix},
+\]
+
+con las clases reales por filas y las predicciones por columnas. Definimos las siguientes métricas:
+
+\[
+\begin{aligned}
+\mathrm{\textit{Accuracy}}
+&\coloneqq\frac{TP+TN}{TP+TN+FP+FN}.\\[2mm]
+\mathrm{Sensibilidad}
+&\coloneqq\frac{TP}{TP+FN}.\\[2mm]
+\mathrm{Especificidad}
+&\coloneqq\frac{TN}{TN+FP}.\\[2mm]
+\mathrm{\textit{Balanced Accuracy}}
+&\coloneqq\frac12\left(\frac{TP}{TP+FN}+\frac{TN}{TN+FP}\right).\\[2mm]
+\mathrm{Precision}_{+1}
+&\coloneqq\frac{TP}{TP+FP}.\\[2mm]
+F_{1,+1}
+&\coloneqq\frac{2\,\mathrm{Precision}_{+1}\,\mathrm{Sensibilidad}}
+{\mathrm{Precision}_{+1}+\mathrm{Sensibilidad}}.
+\end{aligned}
+\]
+
+Si alguno de los denominadores es nulo, asignamos por convenio el valor $0$ a la métrica correspondiente.
+
+La sensibilidad mide la proporción de fallecidos correctamente clasificados; la especificidad mide la proporción de supervivientes correctamente clasificados; la \textit{balanced accuracy}, media aritmética de ambas, tiene en cuenta el comportamiento del modelo sobre las dos clases. Por otra parte, el índice $F_{1,+1}$ combina la precisión de la clase positiva y la sensibilidad.
+
+Para cada configuración, calcularemos la media aritmética de cada métrica en las cinco particiones de la validación cruzada. Elegiremos como criterio principal la mayor \textit{balanced accuracy} media. En caso de empate, utilizaremos el mayor $F_{1,+1}$ medio y, si continúa habiendo empate, escogeremos el valor menor de $C$. Además, seleccionaremos por separado el mejor valor de $C$ para el modelo sin ponderar y para el ponderado. Compararemos estos dos modelos con un modelo trivial, consistente en predecir siempre la clase mayoritaria (supervivencia), en el conjunto de prueba.
+
+\subsection{Resultados de la validación cruzada}
+\label{subsec:resultados_cv_svm}
+
+La siguiente tabla recoge, para cada configuración, las medias obtenidas mediante validación cruzada. En las figuras posteriores representamos la influencia de $C$ en la \textit{balanced accuracy} y en la sensibilidad, respectivamente.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\hline
+Modelo & $C$ & Accuracy & BA & Sensibilidad & $F_{1,+1}$ \\
+\hline
+Sin ponderar & 0.001 & 0.851 & 0.500 & 0.000 & 0.000 \\
+Sin ponderar & 0.010 & 0.851 & 0.500 & 0.000 & 0.000 \\
+Sin ponderar & 0.100 & 0.851 & 0.500 & 0.000 & 0.000 \\
+Sin ponderar & 1.000 & 0.840 & 0.494 & 0.000 & 0.000 \\
+Sin ponderar & 10.000 & 0.840 & 0.494 & 0.000 & 0.000 \\
+Sin ponderar & 100.000 & 0.840 & 0.494 & 0.000 & 0.000 \\
+Ponderado & 0.001 & 0.162 & 0.508 & 1.000 & 0.262 \\
+Ponderado & 0.010 & 0.710 & 0.607 & 0.461 & 0.327 \\
+Ponderado & 0.100 & 0.702 & 0.632 & 0.533 & 0.353 \\
+Ponderado & 1.000 & 0.697 & 0.615 & 0.498 & 0.335 \\
+Ponderado & 10.000 & 0.702 & 0.619 & 0.500 & 0.339 \\
+Ponderado & 100.000 & 0.700 & 0.617 & 0.500 & 0.338 \\
+\hline
+\end{tabular}
+\caption{Medias de las métricas obtenidas mediante validación cruzada para cada uno de los modelos, donde BA denota la \textit{balanced accuracy}.}
+\label{tab:cv_svm}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {figuras/balanced_accuracy_por_C.pdf}
+    \caption{\textit{Balanced accuracy} media en función del
+    parámetro $C$ para el SVM de margen blando
+    original y para el SVM ponderado por clases.}
+    \label{fig:balanced_accuracy_C}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {figuras/recall_fallecimiento_por_C.pdf}
+    \caption{Sensibilidad media en función del parámetro
+    $C$ para el SVM de margen blando original y para el
+    SVM ponderado por clases.}
+    \label{fig:recall_C}
+\end{figure}
+
+\subsection{Evaluación final en el conjunto de prueba}
+\label{subsec:evaluacion_test_svm}
+
+Tras seleccionar los valores de $C$ mediante validación cruzada ($C = 0.001$ para el modelo sin ponderar y $C = 0.1$ para el modelo ponderado), entrenamos de nuevo cada uno de los dos modelos utilizando la totalidad del conjunto de entrenamiento. En este paso se recalculan los parámetros de estandarización y, en el caso del modelo ponderado, los pesos de ambas clases, utilizando estos $376$ pacientes. Para el entrenamiento de ambos modelos utilizamos
+la herramienta \texttt{SVC} de la biblioteca
+\texttt{scikit-learn}, con un kernel lineal y,
+en el caso del modelo ponderado, con la opción
+\texttt{class\_weight='balanced'}.
+
+Finalmente, utilizamos los modelos obtenidos para
+predecir la clase de cada uno de los $94$
+pacientes del conjunto de prueba, cuyas observaciones
+no han intervenido en el entrenamiento de los modelos
+ni en la selección de sus hiperparámetros. Las observaciones del conjunto de prueba se someten al mismo procedimiento de codificación y estandarización que las del
+conjunto de entrenamiento, utilizando las medias y desviaciones
+típicas calculadas exclusivamente sobre este último. La variable respuesta predicha de una observación del conjunto de prueba $\vect{x}$, previamente transformada como se ha explicado, se determina según el signo de $\vect{w}\trans\vect{x}+b$. Concretamente, asignamos la predicción (+1) cuando este valor es mayor o igual que cero, y la etiqueta (-1) en caso contrario. Esta regla es idéntica para ambos modelos, pues la ponderación por clases afecta al entrenamiento, pero no directamente a la predicción. Incluimos también el clasificador trivial que predice siempre la clase mayoritaria.
+
+Para dicho clasificador trivial sabemos, sin necesidad de entrenarlo, que en el conjunto de prueba clasificaría correctamente a los $80$ supervivientes e incorrectamente a los $14$ fallecidos. En consecuencia, su \textit{accuracy} sería $80/94\approx0{,}8511$, su \textit{balanced accuracy} sería $0{,}5$ y su sensibilidad sería nula. Estos valores permiten contextualizar los resultados de las dos variantes del modelo SVM.
+
+El SVM sin ponderar predijo la supervivencia de los 94 pacientes y obtuvo la misma \textit{accuracy} que el clasificador trivial. El SVM ponderado acertó en $57+8=65$ casos ($65/94\approx0{,}6915$). Detectó ocho fallecimientos, pero clasificó incorrectamente a 23 supervivientes. Esto explica por qué disminuyó la \textit{accuracy} y aumentó la \textit{balanced accuracy}.
+
+\input{figuras/tabla_prueba}

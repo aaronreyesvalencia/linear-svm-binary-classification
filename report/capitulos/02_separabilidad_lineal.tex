@@ -1,0 +1,573 @@
+\chapter{Separabilidad lineal}
+
+\section{Conjuntos de entrenamiento linealmente separables}
+
+La primera versión del modelo SVM que vamos a presentar requiere que el conjunto de entrenamiento de nuestra base de datos tenga una propiedad específica de separabilidad para datos de distintas clases. En esta sección, presentamos dicha propiedad y enunciamos diversos resultados relevantes en relación a la misma.
+
+Tomamos la siguiente definición de
+\cite[sección~15.1]{shalev2014understanding}.
+
+\begin{definicion}[Conjunto de entrenamiento linealmente separable]
+\label[definicion]{def:separabilidad}
+
+Sean $m, D \in \N$ y \(S = \left\{ (\vect{x}_i, y_i) \right\}_{i=1}^{m}\)
+el conjunto de entrenamiento de una base de datos, donde,
+para cada $i \in \left\{1,\dots,m\right\}$,
+$\vect{x}_i \in \R^D$ e $y_i \in \left\{-1,1\right\}$. Decimos que el conjunto de entrenamiento $S$ es
+\textit{linealmente separable} si existen $\vect{w} \in \R^D \setminus\left\{ \vect{0}\right\}$ y $b \in \R$ tales que
+\[
+y_i(\vect{w}\trans\vect{x}_i + b) > 0, \qquad
+ i = 1,\dots,m.
+\]
+
+\end{definicion}
+
+\begin{definicion}[Hiperplano separador]
+
+En las condiciones de la definición anterior, decimos que $H = \left\{ \vect{x} \in \R^D:\vect{w}\trans\vect{x}+b = 0\right\}$ es un \textit{hiperplano separador} para S.
+
+\end{definicion}
+
+\begin{observacion}
+
+Que un conjunto de entrenamiento sea linealmente separable
+significa que datos $(\vect{x}_i, y_i)$ de distintas clases
+son ``perfectamente separados'' por hiperplanos separadores para
+$S$: en efecto, si $H = \left\{ \vect{x} \in \R^D:\vect{w}\trans\vect{x}+b = 0\right\}$ es uno de ellos e $y_i = 1$,
+entonces
+\[
+\vect{x}_i
+\in
+\left\{
+\vect{x} \in \R^D:
+\vect{w}\trans\vect{x} + b > 0
+\right\},
+\]
+y análogamente si $y_i = -1$ con el semiespacio
+\[
+\left\{
+\vect{x} \in \R^D:
+\vect{w}\trans\vect{x} + b < 0
+\right\}.
+\]
+
+\end{observacion}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]
+    {figuras/hiperplano_separador.pdf}
+
+    \caption{Representación de un conjunto de entrenamiento
+    linealmente separable en $\R^2$ y de un hiperplano
+    separador $H$ para el mismo.}
+
+    \label{fig:hiperplano_separador}
+\end{figure}
+
+\Needspace{10\baselineskip}
+
+\section{Envolventes convexas y caracterización de la separabilidad lineal}
+
+Como de costumbre, no es demasiado cómodo trabajar con una
+definición dada en términos de existencia. Nuestro primer objetivo será
+obtener una condición necesaria y suficiente para ser un conjunto de
+entrenamiento linealmente separable.
+
+Para ello, necesitamos recordar el concepto de envolvente convexa
+de un subconjunto finito de puntos de $\R^D$ y enunciar algunas de sus
+propiedades. Además, enunciaremos, sin demostración, un teorema
+que nos permitirá probar dicha equivalencia. Nos basamos en
+\parencite[secciones~2.1--2.2]
+{dahl2010convexity}.
+
+\begin{definicion}[Envolvente convexa]
+
+Sean $D,m\in\N$ y
+$A=\left\{\vect{x}_i\right\}_{i=1}^m\subset\R^D$.
+Definimos la \textit{envolvente convexa} de $A$ como
+\[
+conv(A)
+=
+\left\{
+\sum_{i=1}^m \lambda_i\vect{x}_i:
+\lambda_i\geq 0\ 
+\forall i\in\{1,\dots,m\},\ 
+\sum_{i=1}^m\lambda_i=1
+\right\}.
+\]
+
+\end{definicion}
+
+\begin{observacion}[Interpretación geométrica en $\R^2$]
+
+Cuando $A\subset\R^2$ es un conjunto finito de puntos,
+su envolvente convexa $\operatorname{conv}(A)$ puede
+visualizarse imaginando una ``goma elástica'' que rodea
+todos los puntos de $A$. Al soltarla, la goma se
+contraería hasta quedar ajustada alrededor de los
+puntos más exteriores, delimitando así la envolvente
+convexa.
+
+\Needspace{10\baselineskip}
+
+En particular, para el conjunto de entrenamiento de la \cref{fig:hiperplano_separador},
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]
+    {figuras/hiperplano_envolventes_convexas.pdf}
+\end{figure}
+
+\end{observacion}
+
+\begin{proposicion}
+
+Sean $D,m\in\N$ y
+$A=\left\{\vect{x}_i\right\}_{i=1}^m\subset\R^D$.
+Entonces, $conv(A)$ es un conjunto convexo.
+
+\end{proposicion}
+
+\begin{proof}
+
+Sean $\vect{x},\vect{y}\in conv(A)$ y $t\in[0,1]$.
+Por la definición de envolvente convexa, para cada 
+$i\in\{1,\dots,m\}$ existen
+$\lambda_i,\mu_i\geq0$ tales que
+\[
+\vect{x}
+=
+\sum_{i=1}^m\lambda_i\vect{x}_i,
+\qquad
+\vect{y}
+=
+\sum_{i=1}^m\mu_i\vect{x}_i,
+\]
+con
+\[
+\sum_{i=1}^m\lambda_i
+=
+\sum_{i=1}^m\mu_i
+=
+1.
+\]
+
+Entonces,
+\[
+\begin{aligned}
+t\vect{x}+(1-t)\vect{y}
+&=
+t\sum_{i=1}^m\lambda_i\vect{x}_i
++
+(1-t)\sum_{i=1}^m\mu_i\vect{x}_i\\
+&=
+\sum_{i=1}^m
+\left(t\lambda_i+(1-t)\mu_i\right)\vect{x}_i.
+\end{aligned}
+\]
+
+Como $t\in[0,1]$ y $\lambda_i,\mu_i\geq0$ para cada 
+$i\in\{1,\dots,m\}$, se tiene que
+\[
+t\lambda_i+(1-t)\mu_i\geq0,
+\qquad
+i=1,\dots,m.
+\]
+Además,
+\[
+\begin{aligned}
+\sum_{i=1}^m
+\left(t\lambda_i+(1-t)\mu_i\right)
+&=
+t\sum_{i=1}^m\lambda_i
++
+(1-t)\sum_{i=1}^m\mu_i\\
+&=
+t+(1-t)\\
+&=1.
+\end{aligned}
+\]
+
+Por tanto, $t\vect{x}+(1-t)\vect{y}$ es una combinación lineal
+convexa de los elementos de $A$. Por definición,
+\[
+t\vect{x}+(1-t)\vect{y}\in conv(A).
+\]
+
+En consecuencia, $conv(A)$ es convexo.
+
+\end{proof}
+
+\begin{proposicion}
+
+Sean $D,m\in\N$ y
+$A=\left\{\vect{x}_i\right\}_{i=1}^m\subset\R^D$.
+Entonces, $conv(A)$ es un conjunto compacto.
+
+\end{proposicion}
+
+\begin{proof}
+
+Consideremos el conjunto
+\[
+\Delta_m
+\coloneqq
+\left\{
+(\lambda_1,\dots,\lambda_m)\in\R^m:
+\lambda_i\geq 0,\ 
+\forall i\in\{1,\dots,m\},\ 
+\sum_{i=1}^m\lambda_i=1
+\right\}.
+\]
+
+Veamos que $\Delta_m$ es compacto. En primer lugar, notemos que es acotado; en efecto, para todo
+$(\lambda_1,\dots,\lambda_m)\in\Delta_m$ se tiene que
+\[
+0\leq\lambda_i\leq 1,
+\qquad
+i =1,\ldots,m.
+\]
+Por tanto,
+\[
+\Delta_m\subset[0,1]^m.
+\]
+
+Además, $\Delta_m$ es cerrado, pues
+\[
+\Delta_m
+=
+\bigcap_{i=1}^m
+\left\{
+(\lambda_1,\dots,\lambda_m)\in\R^m:
+\lambda_i\geq0
+\right\}
+\cap
+\left\{
+(\lambda_1,\dots,\lambda_m)\in\R^m:
+\sum_{i=1}^m\lambda_i=1
+\right\},
+\]
+que es intersección de conjuntos cerrados. En consecuencia, $\Delta_m$ es cerrado y acotado en $\R^m$ y, por el teorema de Heine--Borel, es compacto. 
+
+Definamos ahora la aplicación
+\[
+F:\Delta_m\longrightarrow\R^D,
+\qquad
+F(\lambda_1,\dots,\lambda_m)
+\coloneqq
+\sum_{i=1}^m\lambda_i\vect{x}_i.
+\]
+
+La aplicación $F$ es continua y, por la definición de envolvente
+convexa,
+\[
+F(\Delta_m)=conv(A).
+\]
+
+Como la imagen de un conjunto compacto mediante una aplicación
+continua es compacta, se sigue que $conv(A)$ es compacto.
+
+\end{proof}
+
+El siguiente teorema combina dos resultados de
+\textcite[teoremas~6.9--6.10]
+{guler2010foundations}, y es el que nos va a permitir enunciar el resultado buscado. Es lo que se conoce como una forma geométrica del teorema de Hahn-Banach, uno de los resultados fundamentales del Análisis Funcional, para el caso particular de $\mathbb{R}^D$.
+
+\begin{teorema}[Teorema del hiperplano de separación]
+
+Sean $D \in \N$ y $A, B$ dos subconjuntos convexos, no vacíos
+y disjuntos de $\R^D$. Entonces, existen
+$\vect{w} \in \R^D \setminus\left\{ \vect{0}\right\}$ y $b \in \R$ tales que
+\[
+\vect{w}\trans\vect{x} \geq b,
+\qquad
+\forall \vect{x} \in A,
+\]
+y
+\[
+\vect{w}\trans\vect{y} \leq b,
+\qquad
+\forall \vect{y} \in B.
+\]
+
+Además, si ambos conjuntos son cerrados y uno de ellos es
+compacto, entonces  $A$ y $B$ pueden separarse de manera estricta, es decir, existen $\vect{w} \in \R^D \setminus\left\{ \vect{0}\right\}$ y
+$b_1,b_2 \in \R$, con $b_2 < b_1$, tales que
+\[
+\vect{w}\trans\vect{x} \geq b_1,
+\qquad
+\forall \vect{x} \in A,
+\]
+y
+\[
+\vect{w}\trans\vect{y} \leq b_2,
+\qquad
+\forall \vect{y} \in B.
+\]
+
+\end{teorema}
+
+\Needspace{10\baselineskip}
+
+\begin{corolario}[Caracterización de la separabilidad lineal]
+
+Sean $D, m \in \N$ y $S = \left\{(\vect{x}_i,y_i)\right\}_{i=1}^{m}$
+el conjunto de entrenamiento de una base de datos, donde, para cada $i \in \left\{1,\dots,m\right\}$, $
+\vect{x}_i \in \R^D$ e $y_i \in \left\{-1,1\right\}$.
+Definamos
+\[
+S_k
+\coloneqq
+\left\{
+\vect{x}_i \in \left\{\vect{x}_i\right\}_{i=1}^m:
+y_i = k
+\right\},
+\qquad
+k \in \left\{-1,1\right\},
+\]
+y supongamos que $S_1 \neq \emptyset$ y $
+S_{-1} \neq \emptyset$. Entonces, $S$ es linealmente separable si y solo si
+\[
+conv(S_1)\cap conv(S_{-1}) = \emptyset.
+\]
+
+\end{corolario}
+
+\begin{proof}
+
+Supongamos, en primer lugar, que
+$conv(S_1)\cap conv(S_{-1})=\emptyset$. Los conjuntos $conv(S_1)$ y $conv(S_{-1})$ son convexos y compactos por las dos proposiciones anteriores. Además, son no vacíos y disjuntos por hipótesis. Por el teorema anterior, existen $\vect{w} \in \R^D \setminus\left\{ \vect{0}\right\}$ y $b_1,b_2 \in \R$, con $b_2 < b_1$, tales que
+\[
+\vect{w}\trans\vect{x} \geq b_1,
+\qquad
+\forall \vect{x} \in conv(S_1),
+\]
+y
+\[
+\vect{w}\trans\vect{x} \leq b_2,
+\qquad
+\forall \vect{x} \in conv(S_{-1}).
+\]
+
+En particular, como $S_1 \subset conv(S_1)$ y $S_{-1} \subset conv(S_{-1})$,
+se tiene que
+\[
+\vect{w}\trans\vect{x}_i \geq b_1,
+\qquad
+\forall \vect{x}_i \in S_1,
+\]
+y
+\[
+\vect{w}\trans\vect{x}_i \leq b_2,
+\qquad
+\forall \vect{x}_i \in S_{-1}.
+\]
+
+Ahora, definimos $b \coloneqq \frac{b_1+b_2}{2}$. Como $b_2 < b_1$, se tiene que $b_2 < b < b_1$. Si $\vect{x}_i \in S_1$, entonces $y_i=1$ y $\vect{w}\trans\vect{x}_i
+\geq b_1
+> b$.
+Por tanto,
+\[
+y_i\left(\vect{w}\trans\vect{x}_i-b\right)
+=
+\vect{w}\trans\vect{x}_i-b
+>0.
+\]
+
+Por otro lado, si $\vect{x}_i \in S_{-1}$, entonces $y_i=-1$ y
+\[
+\vect{w}\trans\vect{x}_i
+\leq b_2
+< b.
+\]
+Por tanto,
+\[
+\vect{w}\trans\vect{x}_i-b<0,
+\]
+y, en consecuencia,
+\[
+y_i\left(\vect{w}\trans\vect{x}_i-b\right)
+=
+-\left(\vect{w}\trans\vect{x}_i-b\right)
+>0.
+\]
+
+Así,
+\[
+y_i\left(\vect{w}\trans\vect{x}_i-b\right)>0,
+\qquad
+i = 1,\dots,m.
+\]
+
+Finalmente, definiendo $b^{\ast}\coloneqq -b$,
+obtenemos
+\[
+y_i\left(\vect{w}\trans\vect{x}_i+b^*\right)>0,
+\qquad
+i = 1,\dots,m.
+\]
+De este modo, $S$ verifica la \cref{def:separabilidad} y es
+linealmente separable.
+
+Recíprocamente, supongamos que $S$ es linealmente separable.
+Por definición, existen
+$\vect{w}\in\R^D\setminus\{\vect{0}\}$ y $b\in\R$
+tales que
+\[
+y_i(\vect{w}\trans\vect{x}_i+b)>0,
+\qquad
+i = 1,\dots,m.
+\]
+
+En particular,
+\[
+S_1\subset
+\left\{
+\vect{x}\in\R^D:
+\vect{w}\trans\vect{x}+b>0
+\right\}
+\]
+y
+\[
+S_{-1}\subset
+\left\{
+\vect{x}\in\R^D:
+\vect{w}\trans\vect{x}+b<0
+\right\}.
+\]
+
+Como ambos semiespacios son conjuntos convexos, se tiene que
+\[
+conv(S_1)\subset
+\left\{
+\vect{x}\in\R^D:
+\vect{w}\trans\vect{x}+b>0
+\right\}
+\]
+y
+\[
+conv(S_{-1})\subset
+\left\{
+\vect{x}\in\R^D:
+\vect{w}\trans\vect{x}+b<0
+\right\}.
+\]
+
+Finalmente, dado que estos dos semiespacios son disjuntos,
+concluimos que
+\[
+conv(S_1)\cap conv(S_{-1})=\emptyset.
+\]
+
+\end{proof}
+
+\Needspace{10\baselineskip}
+
+Notemos que esta caracterización es bastante natural desde el punto de vista intuitivo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {figuras/comparacion_envolventes_convexas.pdf}
+
+    \caption{Comparación de las envolventes convexas
+    de cada clase en un conjunto de entrenamiento
+    linealmente separable (izquierda) y en uno no
+    linealmente separable (derecha).}
+
+    \label{fig:comparacion_envolventes}
+\end{figure}
+
+\section{Comprobación de la separabilidad lineal mediante programación lineal}
+
+A continuación, veremos que comprobar si la intersección de estas
+envolventes convexas es vacía o no se reduce a estudiar la factibilidad
+de un problema de programación lineal de los que ya hemos estudiado
+en la asignatura de Optimización. Destacamos especialmente la importancia de esta sección pues, dado que a lo largo del trabajo siempre hemos graficado conjuntos de entrenamiento en $\mathbb{R}^2$, el lector puede dejar de tener en cuenta que, cuando las observaciones pertenecen a $\mathbb{R}^n$ para algún $n > 3$, es imposible determinar gráficamente si una base de datos es linealmente separable. Para ello, seguimos la formulación
+de \textcite{suarez2025svm}.
+
+\Needspace{5\baselineskip}
+
+Sean $D,m \in \N$ y $S = \left\{(\vect{x}_i,y_i)\right\}_{i=1}^{m}$ el conjunto de entrenamiento de una base de datos donde, para cada
+$i \in \left\{1,\dots,m\right\}$, $\vect{x}_i \in \R^D$
+e $y_i \in \left\{-1,1\right\}$.
+Consideremos, como antes,
+\[
+S_k
+=
+\left\{
+\vect{x}_i \in \left\{\vect{x}_i\right\}_{i=1}^m:
+y_i=k
+\right\},
+\qquad
+k \in \left\{-1,1\right\}.
+\]
+y supongamos que $S_1 \neq \emptyset$ y $S_{-1} \neq \emptyset$. Para simplificar la notación, escribamos $S_1=\left\{\vect{u}_1,\dots,\vect{u}_k\right\}$,
+$S_{-1} = \left\{\vect{z}_1,\dots,\vect{z}_l\right\}$,
+para ciertos $k,l \in \N$.
+
+Por la definición de envolvente convexa, $conv(S_1)\cap conv(S_{-1}) \neq \emptyset$ si y solo si existen
+$\alpha_1,\dots,\alpha_k,\beta_1,\dots,\beta_l \in \R$
+tales que
+\[
+\sum_{i=1}^k \alpha_i \vect{u}_i
+=
+\sum_{j=1}^l \beta_j \vect{z}_j
+\]
+con
+\[
+\sum_{i=1}^k \alpha_i = 1,
+\qquad
+\sum_{j=1}^l \beta_j = 1
+\]
+y
+\[
+\alpha_i \geq 0,
+\quad i=1,\dots,k,
+\qquad
+\beta_j \geq 0,
+\quad j=1,\dots,l.
+\]
+
+\Needspace{10\baselineskip}
+
+Por tanto, el conjunto de entrenamiento $S$ será no linealmente separable si y solo si $conv(S_1)\cap conv(S_{-1}) \neq \emptyset$, si y solo si el siguiente problema de programación lineal es factible:
+
+\begin{equation}
+\label{eq:lp}
+\boxed{
+\begin{aligned}
+\max_{\alpha_1,\dots,\alpha_k,\,
+      \beta_1,\dots,\beta_l}\quad
+    & \sum_{i=1}^{k} \alpha_i \\[1mm]
+\text{s.a.}\quad
+    & \sum_{i=1}^{k} \alpha_i \vect{u}_i
+      = \sum_{j=1}^{l} \beta_j \vect{z}_j \\[1mm]
+    & \sum_{i=1}^{k} \alpha_i = 1 \\[1mm]
+    & \sum_{j=1}^{l} \beta_j = 1 \\[1mm]
+    & \alpha_i \geq 0,
+      \quad i=1,\dots,k \\[1mm]
+    & \beta_j \geq 0,
+      \quad j=1,\dots,l
+\end{aligned}
+}
+\end{equation}
+
+\vspace{0.5cm}
+
+\begin{observacion}
+
+La elección de la función objetivo no desempeña ningún papel en el
+estudio de la factibilidad del problema. De hecho, una de las
+restricciones impone
+\[
+\sum_{i=1}^k \alpha_i = 1,
+\]
+por lo que la función objetivo considerada toma el valor $1$ en
+cualquier punto factible. Lo que nos interesa únicamente es determinar
+si la región factible es vacía o no.
+
+\end{observacion}
+
+De este modo, una vez seleccionado el conjunto de entrenamiento de nuestra base de datos, seremos capaces de determinar rápidamente si es linealmente separable o no. Así, podremos conocer si es posible usar la primera versión del modelo SVM que se presenta en el capítulo siguiente. Esta comprobación la realizaremos (ver \cref{eq:comp}) una vez hayamos estudiado el modelo SVM de margen duro, que es nuestro siguiente objetivo.

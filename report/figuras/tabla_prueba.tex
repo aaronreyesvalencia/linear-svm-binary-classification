@@ -1,0 +1,44 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrr}
+\hline
+Modelo & Accuracy & BA & Sensibilidad & $F_{1,+1}$ & TN & FP & FN & TP \\
+\hline
+Clasificador trivial & 0.851 & 0.500 & 0.000 & 0.000 & 80 & 0 & 14 & 0 \\
+Sin ponderar & 0.851 & 0.500 & 0.000 & 0.000 & 80 & 0 & 14 & 0 \\
+Ponderado & 0.691 & 0.642 & 0.571 & 0.356 & 57 & 23 & 6 & 8 \\
+\hline
+\end{tabular}
+\caption{Resultados finales de los modelos en el conjunto de prueba usando el valor de $C$ seleccionado en cada caso según nuestro criterio: $C = 0.001$ para el modelo sin ponderar y $C = 0.1$ para el modelo ponderado.}
+\label{tab:test_svm}
+\end{table}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]
+    {matriz_baseline.pdf}
+    \caption{Matriz de confusión del clasificador
+    trivial.}
+    \label{fig:matriz_baseline}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]
+    {matriz_sin_ponderar.pdf}
+    \caption{Matriz de confusión del SVM de margen blando
+    sin ponderación por clases.}
+    \label{fig:matriz_sin_ponderar}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth]
+    {matriz_ponderado.pdf}
+    \caption{Matriz de confusión del SVM de margen blando
+    con ponderación por clases.}
+    \label{fig:matriz_ponderado}
+\end{figure}

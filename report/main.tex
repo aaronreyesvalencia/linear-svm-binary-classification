@@ -1,0 +1,211 @@
+\documentclass[12pt,a4paper]{report}
+
+% =========================================================
+% CODIFICACIÓN, IDIOMA Y TIPOGRAFÍA
+% =========================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage[spanish]{babel}
+
+\usepackage{microtype}
+
+
+% =========================================================
+% MATEMÁTICAS
+% =========================================================
+
+\usepackage{mathtools,amssymb,amsthm}
+\usepackage{bm}
+
+
+% =========================================================
+% FORMATO DE PÁGINA
+% =========================================================
+
+\usepackage{geometry}
+
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=2.5cm,
+    right=2.5cm
+}
+
+\usepackage{setspace}
+\onehalfspacing
+
+% Espaciado entre párrafos
+\setlength{\parskip}{0.5em}
+
+% Sangría de párrafo
+\setlength{\parindent}{1.25em}
+
+
+% =========================================================
+% FIGURAS Y TABLAS
+% =========================================================
+
+\usepackage{graphicx}
+
+\graphicspath{{figuras/}}
+
+\usepackage{booktabs}
+\usepackage{float}
+
+
+% =========================================================
+% BIBLIOGRAFÍA
+% =========================================================
+
+\usepackage[
+    backend=biber,
+    style=alphabetic
+]{biblatex}
+
+\addbibresource{referencias.bib}
+
+
+% =========================================================
+% HIPERVÍNCULOS Y REFERENCIAS
+% =========================================================
+
+\usepackage{hyperref}
+
+\hypersetup{
+    pdftitle={Support Vector Machines},
+    pdfauthor={Marta Zambrana, Aarón Reyes, Pablo Gómez, Valentina Broggi},
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+\usepackage[spanish]{cleveref}
+
+\usepackage{needspace}
+
+
+% =========================================================
+% ENTORNOS
+% =========================================================
+
+\newtheorem{teorema}{Teorema}[chapter]
+
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{corolario}[teorema]{Corolario}
+
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\newtheorem{ejemplo}[teorema]{Ejemplo}
+
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+
+
+% =========================================================
+% NOMBRES PARA CLEVERREF
+% =========================================================
+
+\crefname{teorema}{teorema}{teoremas}
+\Crefname{teorema}{Teorema}{Teoremas}
+
+\crefname{proposicion}{proposición}{proposiciones}
+\Crefname{proposicion}{Proposición}{Proposiciones}
+
+\crefname{corolario}{corolario}{corolarios}
+\Crefname{corolario}{Corolario}{Corolarios}
+
+\crefname{definicion}{definición}{definiciones}
+\Crefname{definicion}{Definición}{Definiciones}
+
+\crefname{ejemplo}{ejemplo}{ejemplos}
+\Crefname{ejemplo}{Ejemplo}{Ejemplos}
+
+\crefname{observacion}{observación}{observaciones}
+\Crefname{observacion}{Observación}{Observaciones}
+
+
+% =========================================================
+% COMANDOS
+% =========================================================
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\newcommand{\vect}[1]{\bm{#1}}
+
+\newcommand{\trans}{^{\mathsf T}}
+
+
+% =========================================================
+% DATOS DEL TRABAJO
+% =========================================================
+
+\title{
+    \textbf{Support Vector Machines}\\[0.4cm]
+}
+
+\author{
+    Marta Zambrana \\
+    Aarón Reyes \\
+    Pablo Gómez \\
+    Valentina Broggi
+}
+
+\date{Curso 2026--2027}
+
+
+% =========================================================
+% DOCUMENTO
+% =========================================================
+
+\begin{document}
+
+
+% ---------------------------------------------------------
+% PORTADA
+% ---------------------------------------------------------
+
+\maketitle
+
+\clearpage
+
+
+% ---------------------------------------------------------
+% ÍNDICE
+% ---------------------------------------------------------
+
+\clearpage
+
+\tableofcontents
+
+\clearpage
+
+
+% ---------------------------------------------------------
+% CAPÍTULOS
+% ---------------------------------------------------------
+
+\include{capitulos/01_base_datos}
+\include{capitulos/02_separabilidad_lineal}
+\include{capitulos/03_formulacion_svm}
+\include{capitulos/04_resolucion_optimizacion}
+\include{capitulos/05_SVM_margen_blando}
+\include{capitulos/06_reflexion_final}
+
+% ---------------------------------------------------------
+% BIBLIOGRAFÍA
+% ---------------------------------------------------------
+
+\clearpage
+
+\printbibliography[
+    heading=bibintoc,
+    title={Bibliografía}
+]
+
+\end{document}

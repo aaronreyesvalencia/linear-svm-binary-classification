@@ -1,0 +1,757 @@
+\chapter{Resolución del problema de optimización  del SVM de margen duro}
+
+En este capítulo veremos que el problema de optimización del modelo SVM de margen duro admite al menos una solución  global. Además, presentaremos diversos resultados que nos darán una forma más o menos sistemática de buscar soluciones óptimas aprovechando el hecho de que nuestro tipo de problema tiene buenas propiedades (veremos que se trata de un problema convexo).
+
+\section{Formulación general}
+
+\label{sec-gral}
+
+Para esta sección, siempre vamos a estar considerando $m, D \in \N$ y \(S = \left\{ (\vect{x}_i, y_i) \right\}_{i=1}^{m}\)
+el conjunto de entrenamiento de una base de datos linealmente separable, donde,
+para cada $i \in \left\{1,\dots, m\right\}$,
+$\vect{x}_i \in \mathbb{R}^D$ e $y_i \in \left\{-1,1\right\}$. Además, $H = \{ \vect{x} \in \R^D : \vect{w}\trans\vect{x} + b = 0\}$ siempre denotará a un hiperplano separador para $S$, donde $\vect{w}\in \R^D \setminus \{ \vect{0}\}, \; b \in \R$. La formulación general de los problemas de optimización que utilizaremos puede encontrarse en \parencite[sección~4.1]
+{boyd2004convex} 
+%[sección~4.1.1]
+y \parencite[capítulo~9]
+{guler2010foundations}.
+%[capítulo~9]
+
+Inicialmente, el tipo de problema que vamos a estudiar viene dado como sigue: dados $n,p,r \in \mathbb{N}_0$ con $n \geq 1$, un abierto no vacío $\Omega \subseteq \mathbb{R}^n$ y $1+p+r$ funciones reales $f,g_1,\dots,g_p,h_1,\dots,h_r$ de clase $\mathcal{C}^1$ definidas en $\Omega$, consideramos
+
+\[
+\left.
+\begin{aligned}
+\min_{\vect{x}}\quad
+& f(\vect{x}) \\[2mm]
+\text{s.a.}\quad
+& g_i(\vect{x})=0,
+\qquad i=1,\ldots,p\\[2mm]
+& h_j(\vect{x})\leq 0,
+\qquad j=1,\ldots,r\\[2mm]
+& \vect{x}\in\Omega
+\end{aligned}
+\right\}
+\tag{$P$}
+\]
+
+\Needspace{10\baselineskip}
+
+Para nuestro caso de estudio, será $n = D+1$, $\vect{x} = \left( \vect{w}, b\right) \in \R^{D+1}$, $p = 0 $ (pues no tenemos restricciones de igualdad),$\; r = m,\; \Omega = \R^{D+1}$, $f(\vect{x}) = \frac{1}{2} \|\vect{w}\|^2$, y $h_j(\vect{x}) = 1-y_j(\vect{w}\trans\vect{x}_j+b),\;  j =1,\dots,r.$
+
+% \subsection{Factibilidad y optimalidad}
+
+% Para las definiciones de factibilidad, región factible, óptimo local y óptimo global seguimos \parencite[sección~4.1.1]{boyd2004convex}.
+
+% \begin{definicion}[Punto factible]
+%     Un \textit{punto factible} para el problema $(P)$ es un punto de $\Omega$ que satisface todas las restricciones de $(P)$, es decir, un punto $\vect{x}^0 \in \Omega$ tal que $g_i(\vect{x}^0) = 0$, para todo $i \in \{ 1,\dots,p\}$ y $h_j(\vect{x}^0) \le 0$ para todo $i \in \{1,\dots,m\}$.
+% \end{definicion}
+
+% \Needspace{10\baselineskip}
+
+% \begin{observacion}
+
+% En nuestro caso, un punto $\left( \vect{w}, b\right) \in \R^{D+1}$ es factible si
+
+% \[
+% y_j(\vect{w}\trans\vect{x}_j+b) \geq 1,\; \forall j \in \{1,\dots,m\}
+% \]
+
+% \end{observacion}
+
+% \begin{definicion}[Región factible]
+%     La \textit{región factible} $\mathcal{F}$ del problema $(P)$ es el conjunto de todos los puntos factibles de $(P)$.
+% \end{definicion}
+
+% \begin{definicion}[Óptimo local, óptimo global]
+
+%     Sea $\vect{x}^* \in \mathcal{F}$. 
+
+%     \begin{itemize}
+%     \item $\vect{x}^*$ es un \textit{óptimo local} de $(P)$ si existe $\epsilon > 0$ tal que $f(\vect{x}^*) \leq f(\vect{x}), \forall \vect{x} \in \mathcal{F}\cap B(\vect{x}^*, \epsilon)$.
+%     \item  $\vect{x}^*$ es un \textit{óptimo global} de $(P)$ si $f(\vect{x}^*) \leq f(\vect{x}), \forall \vect{x} \in \mathcal{F}$.
+% \end{itemize}
+    
+    
+% \end{definicion}
+
+% La distinción entre restricciones activas e inactivas puede consultarse en \parencite[sección~4.1.1]{boyd2004convex}.
+
+% \begin{definicion}[Restricción activa/inactiva]
+%     Dado un punto factible $\vect{x}^0 \in \mathcal{F}$ para el problema $(P)$ y $j \in \left\{1,\dots,m \right\}$,
+    
+%     \begin{itemize}
+%         \item  La restricción $h_j(\vect{x}^0)\leq 0$ de $(P)$ es \textit{activa} en $\vect{x}^0$ si $h_j(\vect{x}^0) = 0$.
+%         \item La restricción $h_j(\vect{x}^0)\leq 0$ de $(P)$ es \textit{inactiva} en $\vect{x}^0$ si $h_j(\vect{x}^0) < 0$.
+%     \end{itemize} 
+ 
+% \end{definicion}
+
+% \begin{observacion}
+
+% En nuestro caso, una vez realizada la normalización que vimos en la sección anterior del hiperplano separador $H$ para $S$, las observaciones $(\vect{x}_i, y_i)$ correspondientes a restricciones activas de $(P)$ son aquellas tales que $\vect{x}_i$ es un vector soporte de $S$
+%  asociado a $H$.
+
+% \end{observacion}
+
+% \begin{definicion}[Punto regular]
+%     Un punto regular para el problema $(P)$ es una punto factible $\vect{x}^0 \in \mathcal{F}$ de $(P)$ verificando que el conjunto de vectores siguiente es linealmente independiente:
+    
+%     \[
+%     \{\nabla h_j(\vect{x}^0) \in \mathbb{R}^{n} : j \in J(\vect{x}^0)\} \cup \left\{ \nabla g_i(\vect{x}^0)\right\}_{i=1}^p,
+%     \]
+
+%     donde $J(\vect{x}^0) = \{k \in \{1,\dots,m\} : h_k(\vect{x}^0)=0\}$.
+    
+%     Es decir, un punto factible para $(P)$ es un punto regular para $(P)$ si el conjunto de vectores gradientes de las restricciones activas y de las restricciones de igualdad de $(P)$ en $\vect{x}^0$ es linealmente independiente.
+    
+%\end{definicion}
+
+\section{Condiciones de Karush-Kuhn-Tucker}
+
+Para abordar la resolución de nuestro problema de optimización, introduciremos las condiciones de Karush-Kuhn-Tucker (KKT) para un punto del dominio del problema $(P)$, $\vect{x} \in \Omega$, que pueden entenderse como una generalización del método de los multiplicadores de Lagrange a problemas con restricciones de igualdad y desigualdad. Estas condiciones se presentan, por ejemplo, en \parencite[sección~5.5.3]
+{boyd2004convex} y permitirán identificar puntos candidatos a soluciones óptimas. Además, como justificaremos más adelante mediante resultados de programación convexa, en nuestro problema particular serán suficientes para garantizar la optimalidad global.
+
+% \begin{teorema}[Karush-Kuhn-Tucker generalizado para $(P)$]
+% Sean $n, p, m \in \mathbb{N}_0$, $\Omega \subset \mathbb{R}^n$ abierto no vacío, $f, g_1, \dots, g_p, h_1, \dots, h_m$ funciones reales de clase $\mathcal{C}^1$ en $\Omega$ y $\vect{x}^0 \in \mathcal{F}$. Supongamos que $\vect{x}^0$ es solución óptima del problema $(P)$. Entonces, existen números reales $\lambda_0, \lambda_1, \dots, \lambda_p, \mu_1, \dots, \mu_m \in \mathbb{R}$, no todos nulos, tales que
+% \[
+% \lambda_0 D_k f(\vect{x}^0) + \sum_{i=1}^p \lambda_i D_k g_i(\vect{x}^0)
+% + \sum_{j=1}^m \mu_j D_k h_j(\vect{x}^0) = 0,
+% \quad \forall k=1,\dots,n
+% \]
+% Además,
+% \begin{enumerate}[]
+%     \item $\lambda_0 \ge 0$ y $\mu_j \ge 0$ para todo $j = 1, \dots, m$.
+%     \item Si $j \in \{1, \dots, m\}$ y $h_j(\vect{x}^0) < 0$, entonces $\mu_j = 0$.
+%     \item Si $\vect{x}^0$ es un punto regular para $(P)$, es posible tomar $\lambda_0 = 1$.
+% \end{enumerate}
+% \end{teorema}
+
+% El teorema anterior proporciona condiciones necesarias de optimalidad en las que interviene un multiplicador adicional $(\lambda_0\geq 0)$. Como se establece en su último apartado, si el punto óptimo es regular, podemos tomar $(\lambda_0=1)$, obteniendo así las condiciones habituales de Karush-Kuhn-Tucker.
+
+% Aunque no podemos garantizar, en general, que los óptimos de nuestro problema $(P)$ sean regulares, estas condiciones resultan especialmente útiles para estudiar su resolución. En efecto, como veremos posteriormente, la convexidad de nuestro problema permitirá demostrar que todo punto que satisfaga las condiciones de Karush-Kuhn-Tucker es un óptimo global, sin necesidad de exigir su regularidad. Por este motivo, centraremos nuestra atención en la búsqueda de dichos puntos, cuya definición introducimos a continuación.
+
+\begin{definicion}[Punto de Karush-Kuhn-Tucker]
+
+Se dice que un punto $\vect{x}^0\in\Omega$ es un
+\textit{punto de Karush-Kuhn-Tucker} para el problema $(P)$
+si existen escalares
+$\lambda_1,\dots,\lambda_p\in\R$ y
+$\mu_1,\dots,\mu_r\in\R$
+que satisfagan las siguientes condiciones, llamadas \textit{condiciones de Karush-Kuhn-Tucker} para $\vect{x}^0$:
+
+\begin{itemize}
+
+\item \underline{Condición estacionaria:}
+\[
+D_k f(\vect{x}^0)
++\sum_{i=1}^{p}\lambda_i D_k g_i(\vect{x}^0)
++\sum_{j=1}^{r}\mu_j D_k h_j(\vect{x}^0)
+=0,
+\qquad k=1,\dots,n.
+\]
+
+\item \underline{Condición de factibilidad:}
+\[
+\begin{aligned}
+g_i(\vect{x}^0)&=0,
+\qquad i=1,\dots,p,\\
+h_j(\vect{x}^0)&\leq 0,
+\qquad j=1,\dots,r.
+\end{aligned}
+\]
+
+\item \underline{Condición de holgura:}
+\[
+\mu_j h_j(\vect{x}^0)=0,
+\qquad j=1,\dots,r.
+\]
+
+\item \underline{Condición de signo:}
+\[
+\mu_j\geq 0,
+\qquad j=1,\dots,r.
+\]
+
+\end{itemize}
+
+\end{definicion}
+
+Los escalares $\lambda_1,\dots,\lambda_p,\mu_1,\dots,\mu_r$ se denominan \textit{multiplicadores} y existe uno por cada restricción del problema. Los valores $\lambda_1,\dots,\lambda_p$ son los \textit{multiplicadores de Lagrange} y los valores $\mu_1,\dots,\mu_r$ son llamados los \textit{multiplicadores de Karush-Kuhn-Tucker}.
+
+\Needspace{10\baselineskip}
+
+Definimos también la función lagrangiana de un problema de la forma $(P)$ como se hace en \parencite[sección~5.1.1]
+{boyd2004convex}. 
+
+\begin{definicion}[Función lagrangiana de $(P)$]
+
+Se define la \textit{función lagrangiana} asociada al problema $(P)$ como la función
+
+\[
+\mathcal{L}:
+\Omega \times \mathbb{R}^p \times \mathbb{R}^r
+\longrightarrow \mathbb{R},
+\]
+
+\[
+\mathcal{L}(\vect{x},\vect{\lambda},\vect{\mu})
+=
+f(\vect{x})
++
+\sum_{i=1}^{p}\lambda_i g_i(\vect{x})
++
+\sum_{j=1}^{r}\mu_j h_j(\vect{x}),
+\]
+
+donde $\vect{\lambda}=(\lambda_1,\dots,\lambda_p)\in\mathbb{R}^p, \;
+\vect{\mu}=(\mu_1,\dots,\mu_r)\in\mathbb{R}^r$.
+
+\end{definicion}
+
+\begin{observacion}
+    Con este nuevo concepto, la condición estacionaria de las condiciones KKT se puede expresar de manera más compacta de la siguiente forma: $\nabla_{\vect{x}}\mathcal{L}(\vect{x}^0,\vect{\lambda},\vect{\mu})=0.$
+\end{observacion}
+
+\section{Convexidad y condiciones suficientes de optimalidad}
+
+A continuación, estudiaremos propiedades de nuestro problema que nos aportarán información sobre sus soluciones. Comencemos con unos resultados y definiciones previos para el caso genérico.
+
+Para la definición de función convexa y la formulación de problemas convexos pueden consultarse en \parencite[secciones~3.1 y~4.2]
+{boyd2004convex} y, con mayor generalidad, en \parencite[capítulos~4 y~9]
+{guler2010foundations}.
+
+\begin{definicion}[Función convexa]
+Sean $n \in \N$, $\Omega \subseteq \R^n$ un conjunto convexo
+no vacío y sea $f:\Omega\to\R$ una función. Se dice que $f$ es \textit{convexa} si para
+cualesquiera $\vect{x},\vect{y}\in\Omega$ y
+todo $\lambda\in[0,1]$ se verifica que
+
+\[
+f(\lambda\vect{x}+(1-\lambda)\vect{y})
+\leq
+\lambda f(\vect{x})+(1-\lambda)f(\vect{y}).
+\]
+
+\end{definicion}
+
+\Needspace{5\baselineskip}
+
+Ahora sí, procedemos a introducir los problemas convexos, que son una familia concreta de problemas del tipo $(P)$ presentados al inicio de la \cref{sec-gral}. Hemos decidido introducir primero estos problemas generales del tipo $(P)$ con el fin de presentar las condiciones KKT en un contexto algo más general.
+
+\Needspace{10\baselineskip}
+
+\begin{definicion}[Problema convexo]
+    Dados $n, p,r \in \mathbb{N}_0$ con $n \geq 1$, un abierto no vacío y convexo $\Omega\subset \mathbb{R}^n$ y $1+p+r$ funciones reales $g_1,\dots,g_p$, $f,h_1,\dots,h_r$, todas ellas de clase $C^1$ definidas en $\Omega$, un \textit{problema convexo} $(PC)$ es un problema de la forma
+\[
+\left.
+\begin{aligned}
+\min_{\vect{x}}\quad
+& f(\vect{x}) \\[2mm]
+\text{s.a.}\quad
+& g_i(\vect{x})=0,
+\qquad i=1,\ldots,p\\[2mm]
+& h_j(\vect{x})\leq 0,
+\qquad j=1,\ldots,r\\[2mm]
+& \vect{x}\in\Omega
+\end{aligned}
+\right\}
+\tag{$PC$}
+\]
+
+donde $g_1,\dots,g_p$ son funciones afines en $\Omega$ y $f,h_1,\dots,h_r$ son funciones convexas en $\Omega$.
+
+\end{definicion}
+
+Particularizando a nuestro problema de SVM de margen duro,
+comprobaremos que se trata de un problema convexo. Para ello, necesitaremos un pequeño resultado previo. La caracterización de la convexidad mediante la hessiana se recoge en \parencite[sección~3.1.4]{boyd2004convex}.
+
+\begin{proposicion}[Condición suficiente de convexidad]
+Sean $n \in \N$, $\Omega\subset\R^n$ un abierto convexo
+no vacío y $f:\Omega\to\R$ una función
+de clase $\mathcal{C}^2$ en $\Omega$. Si $Hess(f)$ es semidefinida
+positiva en $\Omega$, es decir, si para cada $\vect{x} \in \Omega$ se tiene que
+
+\[
+\vect{v}\trans Hess(f)(\vect{x}) \vect{v}
+\geq 0, \qquad
+\forall \vect{v}\in\R^n,
+\]
+
+entonces $f$ es convexa en $\Omega$.
+
+\end{proposicion}
+
+\begin{proposicion}
+
+El problema de optimización
+
+\[
+\boxed{
+\begin{aligned}
+\min_{\vect{w},b}\quad
+& \frac{1}{2}\norm{\vect{w}}^2\\[2mm]
+\text{s.a.}\quad
+& y_i(\vect{w}\trans\vect{x}_i+b)\geq 1,
+\qquad  i = 1,\ldots,m
+\end{aligned}
+}
+\]
+
+asociado al modelo SVM de margen duro es convexo.
+
+\end{proposicion}
+
+\begin{proof}
+
+Para nuestro problema SVM de margen duro, la función objetivo es
+
+\[
+f(\vect{w},b)=\frac{1}{2}\norm{\vect{w}}^2.
+\]
+
+Esta función es de clase $\mathcal{C}^2$ en
+$\R^{D+1}$ y su matriz hessiana respecto de
+$(\vect{w},b)$ es
+
+\[
+Hess(f)(\vect{w},b)=
+\begin{pmatrix}
+I_D & 0\\
+0 & 0
+\end{pmatrix},
+\]
+
+donde $I_D$ denota la matriz identidad de orden $D$.
+Dicha matriz es semidefinida positiva, por lo que $f$ es convexa. Por otra parte, las restricciones de desigualdad
+vienen dadas por
+
+\[
+h_i(\vect{w},b)
+=1-y_i(\vect{w}\trans\vect{x}_i+b)\leq 0,
+\qquad i=1,\dots,m.
+\]
+
+Puesto que los valores $y_i$ y los vectores
+$\vect{x}_i$ son datos del conjunto de
+entrenamiento, cada función $h_i$ es afín respecto
+de las variables de decisión $(\vect{w},b)$ y,
+en consecuencia, convexa. Finalmente, el dominio del problema es
+$\Omega=\R^{D+1}$, que es un conjunto abierto
+y convexo, y no existen restricciones de igualdad.
+Por tanto, se cumplen todas las hipótesis de la
+definición de problema convexo.
+
+\end{proof}
+
+Ahora, necesitamos disponer de condiciones que permitan encontrar soluciones óptimas de nuestro problema. Para ello, utilizaremos un teorema de suficiencia de las condiciones de Karush-Kuhn-Tucker para la optimalidad global en problemas convexos, cuya demostración puede consultarse en \parencite[sección~5.5.3]{boyd2004convex}.
+
+\begin{teorema}[Condición suficiente en programación convexa]
+\label{teo-sufconv}
+
+Sean $(PC)$ un problema convexo y $\vect{x}^0$ un punto de Karush-Kuhn-Tucker para $(PC)$. Entonces, $\vect{x}^0$ es óptimo global de $(PC)$.
+
+\end{teorema}
+
+\section{Existencia de soluciones óptimas y de puntos KKT}
+
+\subsection{Existencia de una solución óptima global}
+
+Hemos comprobado que nuestro problema SVM de margen duro es convexo y que,
+por tanto, cualquier punto que satisfaga las condiciones de
+Karush--Kuhn--Tucker es un óptimo global. Sin embargo, este resultado de
+suficiencia no garantiza, por sí solo, que exista una solución óptima del problema ni
+que existan puntos KKT del mismo. Dedicamos este apartado a justificar ambas
+cuestiones.
+
+En lo que sigue, suponemos que el conjunto de entrenamiento $S$ es linealmente separable y que contiene observaciones de ambas clases,
+es decir, $S_1\neq\emptyset$ y $S_{-1}\neq\emptyset$. Veamos que nuestro problema de optimización tiene solución óptima global.
+
+\Needspace{10\baselineskip}
+
+\begin{proposicion}[Existencia de solución óptima]
+\label[proposicion]{prop:existencia-optimo-svm}
+El problema del modelo SVM de margen duro
+
+\[
+\boxed{
+\begin{aligned}
+\min_{\vect{w},b}\quad
+& \frac12\norm{\vect{w}}^2\\[1mm]
+\text{s.a.}\quad
+& y_i(\vect{w}\trans\vect{x}_i+b)\geq1,
+\qquad  i = 1,\ldots, m
+\end{aligned}
+}
+\]
+asociado a $ S =\{ (\vect{x}_i, y_i)\}_{i=1}^{m}$ admite al menos una solución óptima global.
+\end{proposicion}
+
+\begin{proof}
+Como $S$ es linealmente separable, existen
+$\overline{\vect{w}}\in\R^D\setminus\{\vect{0}\}$ y
+$\overline b\in\R$ tales que
+\[
+y_i(\overline{\vect{w}}\trans\vect{x}_i+\overline b)>0,
+\qquad i=1,\ldots,m.
+\]
+Dado que el conjunto de entrenamiento es finito, el número
+\[
+\delta\coloneqq\min_{1\leq i\leq m}
+y_i(\overline{\vect{w}}\trans\vect{x}_i+\overline b)
+\]
+es estrictamente positivo. Por tanto, el par
+\[
+(\vect{w}_0,b_0)\coloneqq
+\left(\frac{\overline{\vect{w}}}{\delta},
+\frac{\overline b}{\delta}\right)
+\]
+es factible, de modo que la región factible $\mathcal{F}$ es no vacía. Sea $c\coloneqq\frac12\norm{\vect{w}_0}^2$ y consideremos el conjunto
+\[
+K\coloneqq\left\{(\vect{w},b)\in\mathcal{F}:
+\frac12\norm{\vect{w}}^2\leq c\right\}.
+\]
+Este conjunto es no vacío, pues $(\vect{w}_0,b_0)\in K$, y es cerrado, pues es intersección de imágenes inversas de cerrados por funciones continuas. Veamos que también es acotado. Para cualquier $(\vect{w},b)\in K$,
+\[
+\norm{\vect{w}}\leq\sqrt{2c}.
+\]
+
+\Needspace{10\baselineskip}
+
+Por otra parte, como hay observaciones de ambas clases, existen
+índices $i_+, i_- \in \{1,\dots,m\}$ tales que $y_{i_+}=1$ e $y_{i_-}=-1$.
+La factibilidad implica que
+\[
+\vect{w}\trans\vect{x}_{i_+}+b\geq1,
+\qquad
+\vect{w}\trans\vect{x}_{i_-}+b\leq-1.
+\]
+
+Despejando $b$ de la restricción correspondiente a
+$\vect{x}_{i_+}$, obtenemos
+\[
+b\geq 1-\vect{w}\trans\vect{x}_{i_+}.
+\]
+Por la desigualdad de Cauchy--Schwarz y dado que
+$\norm{\vect{w}}\leq\sqrt{2c}$,
+\[
+-\vect{w}\trans\vect{x}_{i_+}
+\geq -\left|\vect{w}\trans\vect{x}_{i_+}\right|
+\geq -\norm{\vect{w}}\norm{\vect{x}_{i_+}}
+\geq -\sqrt{2c}\norm{\vect{x}_{i_+}}.
+\]
+En consecuencia,
+\[
+b\geq 1-\sqrt{2c}\norm{\vect{x}_{i_+}}.
+\]
+Razonando de manera análoga con la restricción
+correspondiente a $\vect{x}_{i_-}$, se obtiene
+\[
+b\leq -1+\sqrt{2c}\norm{\vect{x}_{i_-}}.
+\]
+
+Así, $b$ también está acotado en $K$, por lo que $K$ es acotado. Como $K$ es cerrado y acotado en $\R^{D+1}$, es compacto por el
+teorema de Heine--Borel. La función objetivo
+$f(\vect{w},b)=\frac12\norm{\vect{w}}^2$ es continua y, por el
+teorema de Weierstrass, alcanza su mínimo en $K$. Sea
+$(\vect{w}^*,b^*) \in K$ tal que $f(\vect{w}^*,b^*) \leq f(\vect{w},b), \; (\vect{w},b) \in K$. Pero este punto también minimiza $f$ en toda la región factible:
+en efecto, si $(\vect{w},b)\in\mathcal{F}\setminus K$, entonces
+$f(\vect{w},b)>c\geq f(\vect{w}^*,b^*)$. Por tanto, $(\vect{w}^*,b^*)$ es un óptimo
+global del problema.
+\end{proof}
+
+\Needspace{10\baselineskip}
+
+\subsection{Condición de Slater y existencia de puntos KKT}
+
+La proposición anterior garantiza la existencia de una solución óptima,
+pero todavía no asegura que dicha solución satisfaga las condiciones KKT. Notemos que, si probamos esto último, tendremos que los óptimos globales de nuestro problema coinciden con los puntos KKT del mismo.
+Para establecerlo, utilizaremos el siguiente resultado de
+programación convexa, que enunciamos sin demostración
+\parencite[secciones~5.2.3 y~5.5.3]{boyd2004convex}.
+
+\Needspace{10\baselineskip}
+
+\begin{teorema}
+\label{teo:slater-kkt}
+Sea $(PC)$ un problema convexo. Supongamos que existe
+$\vect{x}^{\mathrm{s}}\in\Omega$ tal que
+\[
+g_i(\vect{x}^{\mathrm{s}})=0,
+\qquad i=1,\ldots,p,
+\]
+y
+\[
+h_j(\vect{x}^{\mathrm{s}})<0,
+\qquad j=1,\ldots,r.
+\]
+Entonces, todo óptimo global de $(PC)$ es un punto de
+Karush--Kuhn--Tucker para $(PC)$.
+\end{teorema}
+
+La existencia de un punto que verifica las $p$ igualdades y satisface
+estrictamente las $r$ restricciones de desigualdad se conoce como
+\textit{condición de Slater}. Veamos que nuestro problema satisface la condición de Slater.
+
+\begin{proposicion}[Existencia de puntos KKT para el SVM de margen duro]
+\label{prop:existencia-kkt-svm}
+El problema SVM de margen duro satisface la condición de Slater.
+En consecuencia, admite al menos un punto KKT y todo óptimo global
+satisface las condiciones KKT.
+\end{proposicion}
+
+\begin{proof}
+Por separabilidad lineal, existen
+$\overline{\vect{w}}\in\R^D\setminus\{\vect{0}\}$ y
+$\overline b\in\R$ tales que
+\[
+y_i(\overline{\vect{w}}\trans\vect{x}_i+\overline b)>0,
+\qquad i=1,\ldots, m.
+\]
+Consideremos $\delta\coloneqq\min_{1\leq i\leq m}
+y_i(\overline{\vect{w}}\trans\vect{x}_i+\overline b)>0$ y tomemos $t>1/\delta$. Entonces, para cada
+$i\in\{1,\ldots, m\}$,
+\[
+y_i\bigl((t\overline{\vect{w}})\trans\vect{x}_i
++t\overline b\bigr)
+=t\,y_i(\overline{\vect{w}}\trans\vect{x}_i+\overline b)
+\geq t\delta>1.
+\]
+Por tanto,
+\[
+h_i(t\overline{\vect{w}},t\overline b)
+=1-y_i\bigl((t\overline{\vect{w}})\trans\vect{x}_i
++t\overline b\bigr)<0,
+\qquad i=1,\ldots, m.
+\]
+Como nuestro problema no tiene restricciones de igualdad, el par
+$(t\overline{\vect{w}},t\overline b)$ verifica la condición de Slater.
+
+Ya hemos comprobado que el problema SVM de margen duro es convexo y,
+por la \cref{prop:existencia-optimo-svm}, sabemos que posee al menos
+un óptimo global. Aplicando el \cref{teo:slater-kkt}, se deduce
+que todo óptimo global satisface las condiciones KKT. En particular,
+existe al menos un punto KKT.
+\end{proof}
+
+Combinando esta proposición con el \cref{teo-sufconv} de suficiencia de las
+condiciones KKT en programación convexa, obtenemos que, para nuestro
+problema SVM de margen duro, un par $(\vect{w},b)$ es un óptimo global
+si y solo si es un punto KKT.
+
+\begin{observacion}
+En particular, el sistema formado por las condiciones estacionaria
+y de holgura complementaria tiene al menos una solución que satisface,
+además, las condiciones de factibilidad y de signo. Por tanto, tiene sentido plantear la aplicación de algún método numérico para encontrar puntos KKT del problema.
+
+\end{observacion}
+
+\section{Procedimiento de búsqueda de puntos KKT}
+
+Una vez justificada la equivalencia entre puntos KKT y soluciones óptimas globales, podemos particularizar el procedimiento de búsqueda de puntos KKT a nuestro problema SVM de margen duro.
+
+\begin{enumerate}
+    \item Construimos la función lagrangiana asociada al problema. Recordando que las restricciones de desigualdad vienen dadas por
+    \[
+    h_i(\vect{w},b)=1-y_i(\vect{w}\trans\vect{x}_i+b)\leq 0,
+    \qquad i=1,\ldots,m,
+    \]
+    e introduciendo los multiplicadores $\mu_1,\ldots,\mu_m$, obtenemos
+    \[
+    \mathcal{L}(\vect{w},b,\vect{\mu})
+    =\frac12\norm{\vect{w}}^2+
+    \sum_{i=1}^m\mu_i
+    \bigl[1-y_i(\vect{w}\trans\vect{x}_i+b)\bigr].
+    \]
+
+    Imponiendo la condición estacionaria respecto de $\vect{w}$ y $b$, junto con la condición de holgura, obtenemos el sistema
+    \[
+    \left\{
+    \begin{aligned}
+    \vect{w}-\sum_{i=1}^m\mu_i y_i\vect{x}_i&=\vect{0},\\
+    \sum_{i=1}^m\mu_i y_i&=0,\\
+    \mu_i\bigl[1-y_i(\vect{w}\trans\vect{x}_i+b)\bigr]&=0,
+    \qquad i=1,\ldots,m
+    \end{aligned}
+    \right.
+    \]
+
+    \item Resolvemos el sistema anterior (numéricamente, si es que es posible) para obtener candidatos a puntos KKT. Este sistema consta de $D+1+m$ ecuaciones y el mismo número de incógnitas: las $D$ componentes de $\vect{w}$, el escalar $b$ y los $m$ multiplicadores $\mu_i$.
+
+    \item Comprobamos cuáles de los candidatos obtenidos satisfacen las condiciones restantes, es decir, la condición de factibilidad
+    \[
+    y_i(\vect{w}\trans\vect{x}_i+b)\geq 1,
+    \qquad i=1,\ldots,m,
+    \]
+    y la condición de signo
+    \[
+    \mu_i\geq 0,\qquad i=1,\ldots,m.
+    \]
+\end{enumerate}
+
+Los candidatos que satisfagan todas estas condiciones serán puntos KKT del problema SVM de margen duro. Como hemos demostrado que este problema es convexo y verifica la condición de Slater, dichos puntos coinciden exactamente con sus soluciones óptimas globales.
+
+\section{Intento de aplicación a nuestra base de datos}
+\label{eq:codif}
+
+Una vez formulado el problema de optimización que define el SVM de margen duro, vamos a estudiar si es posible aplicar este modelo a nuestra base de datos. Para ello, comenzaremos explicando cómo hemos decidido codificar numéricamente las variables cualitativas y, posteriormente, comprobaremos si los conjuntos de entrenamiento obtenidos a partir de la base de datos son linealmente separables.
+
+\subsection{Codificación de las variables explicativas}
+
+Para aplicar el modelo SVM, las variables explicativas de carácter cualitativo deben transformarse en variables numéricas. En primer lugar, las variables binarias, cuyos valores originales son \texttt{F} y \texttt{T}, se codificarán como
+
+\[
+\texttt{F}\longmapsto 0,
+\qquad
+\texttt{T}\longmapsto 1.
+\]
+
+Para las variables cualitativas cuyos valores presentan un ``orden natural'' (como van a ser variables que miden el nivel de gravedad de una cierta condición o situación del paciente mediante un código clínico, aun siendo cualitativas, tiene sentido hablar de ``orden''), utilizaremos una codificación directa mediante números enteros. En particular, las categorías de la variable \texttt{PRE6}, correspondientes al estado funcional del paciente, se codificarán como
+
+\[
+\texttt{PRZ0}\longmapsto 0,\qquad
+\texttt{PRZ1}\longmapsto 1,\qquad
+\texttt{PRZ2}\longmapsto 2,
+\]
+
+mientras que las categorías de \texttt{PRE14}, relacionadas con el tamaño y la extensión local del tumor, se codificarán mediante
+
+\[
+\texttt{OC11}\longmapsto 1,\qquad
+\texttt{OC12}\longmapsto 2,\qquad
+\texttt{OC13}\longmapsto 3,\qquad
+\texttt{OC14}\longmapsto 4.
+\]
+
+% En estos dos casos, consideramos razonable mantener la codificación mediante enteros consecutivos, puesto que las categorías presentan un orden natural relacionado con el estado funcional del paciente y la extensión del tumor, respectivamente.
+
+\subsection{Elección de la codificación para la variable \texttt{DGN}}
+
+Inicialmente, consideramos utilizar también una codificación directa mediante números enteros para la variable \texttt{DGN} (diagnóstico del paciente), asignando a sus categorías los valores
+
+\[
+\texttt{DGN1}\longmapsto 1,\quad
+\texttt{DGN2}\longmapsto 2,\quad
+\ldots,\quad
+\texttt{DGN8}\longmapsto 8.
+\]
+
+Sin embargo, esta elección presenta un inconveniente: las categorías de diagnóstico no tienen un ``orden natural'' (por ejemplo, podría darse que la presencia de \texttt{DGN2} indique un riesgo mayor de mortalidad que la presencia de \texttt{DGN8}, aun siendo $2 < 8$; no podemos ``ordenar'' sus posibles valores como antes). Por tanto, al representarlas mediante enteros consecutivos, introducimos relaciones artificiales de distancia entre ellas. Por ejemplo, la distancia numérica entre \texttt{DGN1} y \texttt{DGN8} sería siete veces mayor que la existente entre \texttt{DGN1} y \texttt{DGN2}, sin que dicha relación tenga necesariamente una interpretación clínica.
+
+Esto puede afectar al modelo SVM, puesto que la representación numérica de las observaciones interviene directamente en las restricciones del problema de optimización y, en consecuencia, puede influir en el hiperplano óptimo obtenido. Veamos mediante un ejemplo cómo esta codificación que íbamos a escoger puede limitar incluso la posibilidad de separar linealmente determinadas observaciones.
+
+\Needspace{12\baselineskip}
+
+\begin{ejemplo}
+
+Supongamos que tenemos tres pacientes cuyas variables explicativas coinciden salvo por el diagnóstico, que es \texttt{DGN1}, \texttt{DGN4} y \texttt{DGN8}, respectivamente. Supongamos, además, que $y_1 = y_3 = -1$, $y_2 = +1$ (el primero y el tercero viven y el segundo fallece).
+
+Si utilizamos la codificación directa mediante enteros que pretendíamos usar inicialmente, los vectores asociados a estos pacientes serán de la forma
+
+\[
+\begin{aligned}
+\vect{x}_1 &= (1,z_2,\ldots,z_{16}),\\
+\vect{x}_2 &= (4,z_2,\ldots,z_{16}),\\
+\vect{x}_3 &= (8,z_2,\ldots,z_{16}),
+\end{aligned}
+\]
+
+donde $z_2,\ldots,z_{16}$ representan los valores del resto de variables explicativas, idénticas para los tres pacientes. Consideremos ahora un hiperplano determinado por $\vect{w}=(w_1,\ldots,w_{16})\in\R^{16}\setminus \{\vect{0}\}$ y $b\in\R$. Los valores de la función de clasificación en cada paciente son
+
+\[
+\begin{aligned}
+\vect{w}\trans\vect{x}_1+b
+&=w_1+\sum_{j=2}^{16}w_jz_j+b,\\
+\vect{w}\trans\vect{x}_2+b
+&=4w_1+\sum_{j=2}^{16}w_jz_j+b,\\
+\vect{w}\trans\vect{x}_3+b
+&=8w_1+\sum_{j=2}^{16}w_jz_j+b.
+\end{aligned}
+\]
+
+Observemos que
+
+\[
+4=\frac47\cdot 1+\frac37\cdot 8.
+\]
+
+Por tanto,
+
+\[
+\begin{aligned}
+\vect{w}\trans\vect{x}_2+b
+&=4w_1+\sum_{j=2}^{16}w_jz_j+b\\
+&=\frac47\left(
+w_1+\sum_{j=2}^{16}w_jz_j+b
+\right)\\
+&\quad+\frac37\left(
+8w_1+\sum_{j=2}^{16}w_jz_j+b
+\right)\\
+&=\frac47(\vect{w}\trans\vect{x}_1+b)
++\frac37(\vect{w}\trans\vect{x}_3+b).
+\end{aligned}
+\]
+
+En consecuencia, si el hiperplano clasifica correctamente
+a los pacientes primero y tercero, que pertenecen a la
+clase negativa, tendremos
+
+\[
+\vect{w}\trans\vect{x}_1+b<0,
+\qquad
+\vect{w}\trans\vect{x}_3+b<0.
+\]
+
+De la igualdad anterior se deduce necesariamente que
+
+\[
+\vect{w}\trans\vect{x}_2+b<0.
+\]
+
+Así, el segundo paciente también sería clasificado en
+la clase negativa, aunque pertenece a la positiva.
+Por tanto, con esta codificación no existe ningún
+hiperplano que permita clasificar correctamente a
+los tres pacientes.
+
+\end{ejemplo}
+
+Para evitar este inconveniente, hemos decidido utilizar una codificación de tipo \textit{one-hot} para la variable \texttt{DGN}. Esta técnica consiste en sustituir la variable cualitativa original por ocho variables binarias, una por cada posible diagnóstico. Para cada paciente, la variable correspondiente a su diagnóstico toma el valor $1$, mientras que las restantes toman el valor $0$. Concretamente, la codificación viene dada por
+
+\[
+\texttt{DGN}k\longmapsto \vect{e}_k,
+\qquad k=1,\ldots,8,
+\]
+
+donde $\vect{e}_k\in\R^8$ denota el $k$-ésimo vector de la base canónica de $\R^8$. Aunque la categoría \texttt{DGN7} no aparece en ninguna
+de las observaciones de nuestra base de datos, hemos
+mantenido el indicador correspondiente a dicha categoría,
+que toma, por tanto, el valor $0$ para todos los pacientes.
+
+En particular, la limitación observada en el ejemplo anterior desaparece, puesto que los tres diagnósticos quedan representados mediante vectores distintos de la base canónica, que ya no verifican la relación de combinación convexa que impedía su separación.
+
+Como consecuencia de esta transformación, las $16$ variables explicativas originales pasan a representarse mediante $23$ valores numéricos, por lo que cada paciente queda identificado con un vector de $\R^{23}$.
+
+\subsection{Comprobación de la separabilidad lineal de nuestra base de datos}
+\label{eq:comp}
+
+Una vez establecida la codificación de las variables explicativas, nos interesa comprobar si los conjuntos de entrenamiento que podemos obtener a partir de nuestra base de datos son linealmente separables. Para ello, recurrimos al problema del \cref{eq:lp} de programación lineal. Recordemos que dicho problema permite estudiar si las envolventes convexas de los conjuntos de observaciones pertenecientes a clases distintas tienen intersección no vacía. De acuerdo con los resultados demostrados anteriormente, se verifican las siguientes equivalencias:
+
+\[
+\boxed{
+\begin{aligned}
+&\text{Problema de programación lineal factible} \iff\\
+&\iff conv(S_1)\cap conv(S_{-1})\neq\emptyset\iff\\
+&\iff S\text{ no es linealmente separable}.
+\end{aligned}
+}
+\]
+
+Para realizar la comprobación, comenzamos dividiendo aleatoriamente nuestra base de datos en dos conjuntos, destinando el $80\%$ de las observaciones al entrenamiento y el $20\%$ restante a la prueba. La partición se realizó de manera estratificada, es decir, manteniendo en ambos conjuntos las proporciones originales de observaciones pertenecientes a cada clase. De este modo, obtuvimos un conjunto de entrenamiento con $376$ pacientes, de los cuales $56$ pertenecían a la clase positiva y $320$ a la negativa, y un conjunto de prueba con los $94$ pacientes restantes.
+
+Para comprobar la separabilidad lineal, utilizamos exclusivamente las observaciones del conjunto de entrenamiento. Una vez codificadas numéricamente las variables explicativas, construimos el problema de programación lineal correspondiente a las envolventes convexas de ambas clases. Este problema lo resolvimos usando un solver en Python.
+
+Repetimos este procedimiento para 20 particiones aleatorias de la base de datos, modificando la semilla utilizada para generarlas y manteniendo en todos los casos las mismas proporciones entre entrenamiento y prueba. En todos los intentos, el problema de programación lineal resultó factible. Esto significa que, para cada uno de los conjuntos de entrenamiento considerados, las envolventes convexas de ambas clases tenían intersección no vacía y, por tanto, dichos conjuntos no eran linealmente separables.
+
+Estos resultados muestran la importancia de considerar modelos capaces de trabajar con datos no linealmente separables. En particular, motivan la introducción del SVM de margen blando, que estudiaremos a continuación y que permite relajar las restricciones de separación lineal perfecta mediante la incorporación de variables de holgura.
+
+

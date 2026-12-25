@@ -1,0 +1,13 @@
+model,C,balanced_accuracy,recall_positive,f1_positive,accuracy
+unweighted,0.001,0.5,0.0,0.0,0.8511
+unweighted,0.01,0.5,0.0,0.0,0.8511
+unweighted,0.1,0.5,0.0,0.0,0.8511
+unweighted,1.0,0.4938,0.0,0.0,0.8404
+unweighted,10.0,0.4938,0.0,0.0,0.8404
+unweighted,100.0,0.4938,0.0,0.0,0.8404
+weighted,0.001,0.5078,1.0,0.2623,0.1622
+weighted,0.01,0.6069,0.4606,0.327,0.71
+weighted,0.1,0.6323,0.5333,0.3531,0.702
+weighted,1.0,0.6149,0.4985,0.3347,0.6968
+weighted,10.0,0.6188,0.5,0.3394,0.7022
+weighted,100.0,0.6172,0.5,0.3382,0.6995

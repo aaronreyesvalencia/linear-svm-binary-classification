@@ -1,0 +1,135 @@
+
+\chapter{Nuestra elección de modelo de aprendizaje automático. Base de datos seleccionada}
+
+\section{¿Por qué SVM?}
+
+En nuestro caso particular, la elección del modelo de aprendizaje automático a estudiar se produjo antes de seleccionar una base de datos concreta. Esto se debió a que preferimos asegurarnos de antemano de que seríamos capaces de llevar a cabo un desarrollo teórico interesante y no demasiado engorroso, que además fuera en cierto sentido una continuación natural de los contenidos vistos en la asignatura de Optimización.
+
+Es por ello en buena parte que decidimos escoger el modelo SVM para clasificación binaria. A pesar de que sabíamos que trabajar con clasificadores lineales no nos proporcionaría un modelo demasiado sofisticado, consideramos de gran interés el estudio que podíamos llegar a hacer de los problemas de optimización convexa y sus propiedades. Además, el hecho de restringirnos a un problema de clasificación binaria en lugar de abordar directamente un problema de clasificación múltiple nos permitió más adelante explicar la interpretación geométrica del modelo con facilidad, así como generalizarlo sin más que hacer pequeñas modificaciones.
+
+Una vez seleccionado el modelo, buscamos una base de datos que planteara un problema de clasificación binaria y permitiera evaluar su comportamiento sobre observaciones reales, lo que nos condujo a la elección de la base de datos descrita a continuación.
+
+\section{Nuestra elección de base de datos}
+\label{subsec:thoracic_dataset}
+
+Para la aplicación práctica del modelo que hemos seleccionado, hemos escogido la base de datos \textit{Thoracic Surgery Data}, disponible en el UCI Machine Learning Repository \cite{uci_thoracic}. Se trata de una base de datos de carácter clínico cuyo objetivo es estudiar la supervivencia postoperatoria de pacientes intervenidos quirúrgicamente por cáncer de pulmón.
+
+Los datos fueron recogidos en el \textit{Instituto de Cirugía Torácica de Wroclaw}, en Polonia, y corresponden a pacientes sometidos a extirpaciones pulmonares considerables por cáncer de pulmón entre 2007 y 2011. La base de datos contiene un total de $470$ observaciones, cada una de las cuales corresponde a un paciente diferente. Para cada paciente, se dispone de \(16\) variables explicativas que recogen información relativa al diagnóstico: función respiratoria, estado general, síntomas, extensión del tumor, determinadas enfermedades originadas a la vez que el cáncer de pulmón y edad, entre otros. La variable respuesta indica si el paciente falleció durante el primer año posterior a la intervención quirúrgica.
+
+Por tanto, el problema considerado es un problema de clasificación binaria. Una vez realizada la codificación numérica de las variables cualitativas, que describiremos más adelante en el trabajo (ver \cref{eq:codif}), cada paciente podrá representarse mediante un punto
+
+\[
+\vect{x}_i\in\mathbb{R}^{23},
+\]
+
+mientras que su correspondiente variable respuesta se codificará como
+
+\[
+y_i=
+\begin{cases}
++1, & \text{si el paciente falleció durante el primer año tras ser operado.}\\
+-1, & \text{si el paciente sobrevivió al menos un año tras ser operado.}
+\end{cases}
+\]
+
+De esta forma, la base de datos podrá representarse en la forma
+
+\[
+\mathcal{D}
+=
+\left\{
+(\vect{x}_i,y_i)
+\right\}_{i=1}^{470},
+\qquad
+\vect{x}_i\in\mathbb{R}^{23},
+\qquad
+y_i\in\{-1,+1\}.
+\]
+
+\subsection{Variables explicativas}
+
+Las \(16\) variables explicativas proporcionadas por la base de datos son las siguientes:
+
+\begin{description}
+
+    \item[\texttt{DGN}.]
+    Diagnóstico del paciente. Es una variable cualitativa basada en distintas combinaciones de códigos clínicos correspondientes al tumor primario, posibles tumores secundarios y, en su caso, presencia de múltiples tumores. En la base de datos aparecen las categorías
+    \[
+    \texttt{DGN1},\ldots,\texttt{DGN6},\texttt{DGN8}.
+    \]
+
+    \item[\texttt{PRE4}.]
+    Capacidad vital forzada (FVC). Representa el volumen de aire que una persona puede expulsar de los pulmones mediante una espiración forzada después de haber realizado una inspiración máxima.
+
+    \item[\texttt{PRE5}.]
+    Volumen espiratorio forzado durante el primer segundo de una espiración (FEV1). Mide el volumen de aire que el paciente es capaz de expulsar durante el primer segundo de una espiración forzada.
+
+    \item[\texttt{PRE6}.]
+    Estado funcional del paciente según la escala de Zubrod. Esta escala describe hasta qué punto la enfermedad limita la actividad cotidiana del paciente. En la base de datos aparecen las categorías
+    \[
+    \texttt{PRZ0},\quad
+    \texttt{PRZ1},\quad
+    \texttt{PRZ2}.
+    \]
+
+    \item[\texttt{PRE7}.]
+    Presencia de dolor antes de la intervención quirúrgica. Es una variable binaria.
+
+    \item[\texttt{PRE8}.]
+    Presencia de hemoptisis antes de la intervención, fenómeno que consiste en la expulsión de sangre procedente de las vías respiratorias, normalmente manifestada al toser. Es una variable binaria.
+
+    \item[\texttt{PRE9}.]
+    Presencia de disnea antes de la intervención, que es una sensación de dificultad para respirar. Es una variable binaria.
+
+    \item[\texttt{PRE10}.]
+    Presencia de tos antes de la intervención quirúrgica. Es una variable binaria.
+
+    \item[\texttt{PRE11}.]
+    Presencia de debilidad antes de la intervención quirúrgica. Es una variable binaria.
+
+    \item[\texttt{PRE14}.]
+    Categoría \(T\) de la clasificación clínica TNM del cáncer de pulmón. Esta variable proporciona información sobre el tamaño y la extensión local del tumor primario. En la base de datos aparecen las categorías
+    \[
+    \texttt{OC11},\quad
+    \texttt{OC12},\quad
+    \texttt{OC13},\quad
+    \texttt{OC14},
+    \]
+    ordenadas desde la correspondiente al tumor de menor tamaño o extensión hasta la de mayor tamaño o extensión.
+
+    \item[\texttt{PRE17}.]
+    Presencia de diabetes de tipo 2. Es una variable binaria.
+
+    \item[\texttt{PRE19}.]
+    Indica si el paciente ha sufrido un infarto de miocardio durante los seis meses anteriores a la intervención quirúrgica. Es una variable binaria.
+
+    \item[\texttt{PRE25}.]
+    Presencia de enfermedad arterial periférica. Es una variable binaria.
+
+    \item[\texttt{PRE30}.]
+    Indica si el paciente es fumador. Es una variable binaria.
+
+    \item[\texttt{PRE32}.]
+    Presencia de asma. Es una variable binaria.
+
+    \item[\texttt{AGE}.]
+    Edad del paciente en el momento de la intervención quirúrgica.
+
+\end{description}
+
+Una vez que hayamos presentado la primera versión del modelo SVM, explicaremos la codificación (ver \cref{eq:codif}) y estandarización de las variables explicativas (ver \cref{subsec:estandarizacion_svm}).
+
+\subsection{Variable respuesta}
+
+La variable respuesta de la base de datos se denomina \texttt{Risk1Yr}. Esta variable toma dos posibles valores:
+
+\[
+\texttt{Risk1Yr}
+=
+\begin{cases}
+\texttt{T}, & \text{si el paciente falleció durante el primer año.}\\
+\texttt{F}, & \text{si el paciente sobrevivió durante dicho periodo.}
+\end{cases}
+\]
+
+De los \(470\) pacientes incluidos en la base de datos, 70 fallecieron durante el primer año posterior a la intervención, mientras que 400 sobrevivieron al menos durante ese periodo. En consecuencia, aproximadamente un \(14.9\%\) de las observaciones pertenecen a la primera clase y un \(85.1\%\) a la segunda. Nos encontramos, por tanto, ante una base de datos con un fuerte desbalanceo entre clases.

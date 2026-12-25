@@ -1,0 +1,392 @@
+\chapter{SVM de margen duro}
+
+Vamos a presentar el modelo SVM de margen duro, que es una versión del modelo SVM que podemos aplicar únicamente cuando nuestro conjunto de entrenamiento es linealmente separable. Aunque a priori parezca que se pierde demasiada generalidad considerando conjuntos de entrenamiento de este tipo, esta primera versión nos permitirá desarrollar una intuición geométrica del modelo y obtener una primera formulación del problema de optimización asociado al mismo, algo que nos permitirá generalizar el modelo con facilidad más adelante.
+
+\section{Margen de un hiperplano con respecto a un conjunto de entrenamiento}
+
+En general, si un conjunto de entrenamiento es
+linealmente separable, el vector $\vect{w}$ y el escalar $b$
+de la definición no son únicos:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {figuras/hiperplanos_separadores.pdf}
+
+    \caption{Distintos hiperplanos separadores para un conjunto de entrenamiento linealmente separable.}
+
+    \label{fig:hiperplanos_separadores}
+\end{figure}
+
+\Needspace{10\baselineskip}
+
+Hecha esta observación, nos preguntamos lo siguiente:
+dado un conjunto de entrenamiento linealmente separable,
+¿cuál es el ``mejor'' hiperplano de entre todos los que separan
+ambas clases? El modelo SVM de margen duro opta por seleccionar aquel que establezca la mayor ``separación'' posible entre ambas clases, noción que se formaliza mediante el concepto de margen. 
+
+En lo que sigue, consideraremos $\mathbb{R}^D$ dotado de la norma
+euclídea, que denotaremos por $\norm{\cdot}$, y de la
+distancia inducida por esta, que denotaremos por $d$. Recordemos primero cómo calcular la distancia de un punto a un hiperplano. Para este siguiente tramo nos basamos en \parencite[sección~15.1]
+{shalev2014understanding}.
+
+\begin{proposicion}
+
+Sean $D\in\N$ y $H=\left\{\vect{x}\in\R^D:
+\vect{w}\trans\vect{x}+b=0\right\}$,
+donde $\vect{w}\in\R^D\setminus\{\vect{0}\}$ y $b\in\R$.
+La distancia de un punto $\vect{x}\in\R^D$ a $H$ viene dada por la siguiente expresión:
+\[
+d(\vect{x},H)
+=
+\frac{
+\left|\vect{w}\trans\vect{x}+b\right|
+}{
+\norm{\vect{w}}
+}.
+\]
+
+\end{proposicion}
+
+\Needspace{10\baselineskip}
+
+\begin{definicion}[Margen de un hiperplano]
+
+Sean $D,m \in \N$ y $S = \{(\vect{x}_i, y_i)\}_{i=1}^m$ un conjunto de entrenamiento
+linealmente separable. Sea $H$ un hiperplano separador para $S$ determinado
+por $\vect{w} \in \R^D \setminus\left\{ \vect{0}\right\}$ y $b \in \mathbb{R}$. Se define el \textit{margen} de $H$ con respecto a $S$ como
+
+\[
+\gamma(H, S)
+\coloneqq
+\min_{i = 1, \dots, m} d(\vect{x}_i, H)
+=
+\min_{i = 1, \dots, m}
+\frac{
+\left|\vect{w}\trans\vect{x}_i + b \right|
+}{
+\|\vect{w}\|
+}.
+\]
+
+\end{definicion}
+
+\vspace{0.5cm}
+
+\begin{observacion}
+
+Dado que en la definición anterior $H$ es un hiperplano separador para $S$, sabemos que, para cada $i \in \left\{ 1,\dots,m\right\}$, el signo de $\vect{w}\trans\vect{x}_i + b$
+coincide con el signo de $y_i$, es decir,
+
+\[
+|\vect{w}\trans \vect{x}_i + b|
+=
+y_i(\vect{w}\trans \vect{x}_i + b), \qquad i = 1,\dots,m.
+\]
+
+Por lo tanto, la expresión del margen de $H$ con respecto a $S$ se puede reescribir como
+
+\[
+\gamma(H, S)
+=
+\min_{i = 1, \dots, m}
+\frac{
+y_i(\vect{w}\trans \vect{x}_i + b)
+}{
+\|\vect{w}\|
+}.
+\]
+
+\end{observacion}
+
+\section{Una primera formulación del problema de optimización. Normalización de hiperplanos separadores}
+
+Sean $D, m \in \N$ y $S = \left\{(\vect{x}_i,y_i)\right\}_{i=1}^{m}$
+el conjunto de entrenamiento de una base de datos, donde, para cada $i \in \left\{1,\dots,m\right\}$, $
+\vect{x}_i \in \R^D$ e $y_i \in \left\{-1,1\right\}$. Supongamos que S es linealmente separable y que $S$ contiene al menos una observación de cada clase.
+
+Una vez definido el concepto de margen, la idea del modelo es tratar de encontrar un hiperplano separador $H = \left\{ \vect{x} \in \R^D: \vect{w}\trans\vect{x} + b = 0\right\}$, donde $\vect{w} \in \R^D\setminus\left\{ \vect{0}\right\}$ y $b \in \R$, para $S$, que maximice el margen $\gamma(H,S)$. Por tanto, nos enfrentamos a priori al siguiente problema de optimización:
+
+\[
+\begin{aligned}
+\max_{\vect{w},b}\quad
+& \left(\min_{i = 1, \dots, m}
+\frac{y_i(\vect{w}\trans \vect{x}_i + b)}{\Vert\vect{w}\Vert} \right)\\[2mm]
+\text{s.a.}\quad
+& y_i(\vect{w}\trans\vect{x}_i+b)>0,
+\qquad  i = 1,\ldots,m\\
+& \vect{w}\neq\vect{0}
+\end{aligned}
+\]
+
+No obstante, notemos que esta formulación del problema no parece demasiado cómoda para estudiar su resolución (por ejemplo, estamos maximizando un mínimo de $m$ elementos y una de las restricciones es de distinta ``naturaleza'' que el resto). Nuestro objetivo ahora es obtener una formulación equivalente que permita identificar los mismos hiperplanos óptimos, aunque estos puedan estar representados por pares de parámetros distintos. La siguiente observación nos permitirá hacer una primera simplificación de la formulación anterior.
+
+\begin{observacion}[Normalización de hiperplanos separadores]
+\label[observacion]{prop:hip_norm}
+
+Sea $H=\{\vect{x}\in\R^D:
+\vect{w}\trans\vect{x}+b=0\}$
+un hiperplano separador para $S$, donde
+$\vect{w}\in\R^D\setminus\{\vect{0}\}$ y $b\in\R$. Observemos que, para cualquier $k>0$, los pares
+$(\vect{w},b)$ y $(k\vect{w},kb)$ definen el mismo hiperplano
+pues, dado $\vect{x} \in \mathbb{R}^D$, $\vect{w}\trans\vect{x}+b=0
+\iff
+(k\vect{w})\trans\vect{x}+kb=0$. Ahora, como $H$ separa linealmente a $S$, se tiene que
+\[
+y_i(\vect{w}\trans\vect{x}_i+b)>0,\qquad
+ i = 1,\ldots,m.
+\]
+
+Por tanto, dado que el conjunto de entrenamiento es finito,
+
+\[
+\delta
+\coloneqq
+\min_{i=1,\ldots,m}
+y_i(\vect{w}\trans\vect{x}_i+b)>0.
+\]
+Definiendo $\vect{w}^{\,*}\coloneqq\frac{\vect{w}}{\delta},
+b^*\coloneqq\frac{b}{\delta}$,
+obtenemos otra representación de $H$ que verifica
+\[
+\begin{aligned}
+\min_{i=1,\ldots,m}
+y_i\left((\vect{w}^{\,*})\trans\vect{x}_i+b^*\right)
+&=
+\frac{1}{\delta}
+\min_{i=1,\ldots,m}
+y_i(\vect{w}\trans\vect{x}_i+b)\\
+&=1.
+\end{aligned}
+\]
+
+\end{observacion}
+
+Por otro lado, que un hiperplano $H$ determinado por $\vect{w}$ y $b$ que verifica
+
+\[
+\min_{i=1,\ldots,m}
+y_i(\vect{w}\trans\vect{x}_i+b)=1
+\]
+
+es un hiperplano separador para $S$ es inmediato. En consecuencia, podemos sustituir las restricciones originales por la siguiente:
+
+\begin{equation}
+\min_{i=1,\ldots,m}
+y_i(\vect{w}\trans\vect{x}_i+b)=1.
+\label{eq:normalizacion}
+\end{equation}
+
+Además, bajo esta normalización, la expresión del margen
+de $H$ con respecto a $S$ se reduce a
+\[
+\gamma(H,S)=\frac{1}{\norm{\vect{w}}}.
+\]
+
+Así, llegamos a la siguiente expresión para nuestro problema:
+
+\[
+\begin{aligned}
+\max_{\vect{w},b}\quad
+& \frac{1}{\norm{\vect{w}}}\\[2mm]
+\text{s.a.}\quad
+& \min_{i=1,\ldots,m}
+y_i(\vect{w}\trans\vect{x}_i+b)=1
+\end{aligned}
+\]
+
+\Needspace{10\baselineskip}
+
+Vamos a dar otro paso más en busca de simplificar la formulación inicial: notemos que podemos sustituir la condición de
+normalización de la \cref{eq:normalizacion} por las $m$ restricciones
+
+\begin{equation}
+y_i(\vect{w}\trans\vect{x}_i+b)\geq 1,
+\qquad i=1,\ldots,m.
+\label{eq:normalizacion2}
+\end{equation}
+
+sin alterar las soluciones óptimas del problema de
+maximización de $1/\norm{\vect{w}}$. En efecto, supongamos que $(\vect{w},b)$ satisface
+estas restricciones y que
+\[
+\delta=\min_{i=1,\ldots,m}
+y_i(\vect{w}\trans\vect{x}_i+b)>1.
+\]
+Entonces, el punto
+$(\vect{w}/\delta,b/\delta)$ también satisface
+las restricciones y, además,
+\[
+\frac{1}{\norm{\vect{w}/\delta}}
+=
+\frac{\delta}{\norm{\vect{w}}}
+>
+\frac{1}{\norm{\vect{w}}}.
+\]
+
+Por tanto, un punto factible con $\delta>1$
+no puede ser óptimo. En consecuencia, toda
+solución óptima del problema con las restricciones de la \cref{eq:normalizacion2}
+verifica necesariamente la condición de normalización
+\[
+\min_{i\in\{1,\ldots,m\}}
+y_i(\vect{w}\trans\vect{x}_i+b)=1.
+\]
+
+Además, es inmediato ver que todo punto $(\vect{w}, b)$ que verifica la condición de la \cref{eq:normalizacion} verifica las $m$ desigualdades de la \cref{eq:normalizacion2}. En consecuencia, podemos resolver (en el sentido de buscar soluciones óptimas) el problema siguiente en lugar del anterior:
+
+\[
+\begin{aligned}
+\max_{\vect{w},b}\quad
+& \frac{1}{\norm{\vect{w}}}\\[2mm]
+\text{s.a.}\quad
+& y_i(\vect{w}\trans\vect{x}_i+b)\geq1, \qquad i = 1,\dots,m
+\end{aligned}
+\]
+
+Observemos que la restricción
+$\vect{w}\neq\vect{0}$ considerada inicialmente está
+implícita en estas nuevas restricciones. Ahora, antes de dar la formulación final del problema, vamos a ver cómo funciona el modelo desde el punto de vista geométrico.
+
+\Needspace{10\baselineskip}
+
+\section{Interpretación geométrica del modelo. Vectores soporte}
+
+\begin{definicion}[Vectores soporte]
+
+En la situación anterior (es decir, una vez normalizado el hiperplano separador $H = \{\vect{x} \in \mathbb{R}^D: \vect{w}\trans\vect{x} + b = 0\}$ para $S$), los vectores de variables explicativas $\vect{x}_i \in \R^D$ de $S$ que cumplen
+\[
+y_i(\vect{w}\trans \vect{x}_i + b) = 1
+\]
+
+reciben el nombre de \textit{vectores soporte} de S asociados a H.
+
+\begin{observacion}
+
+Por la \cref{prop:hip_norm} sabemos que, si $H$ es un hiperplano separador para $S$ y realizamos su normalización en el sentido visto anteriormente, obtenemos que existe al menos un vector soporte de S asociado a H. Sin embargo, no tenemos garantías de que exista un vector soporte de S asociado a H por cada clase.
+    
+\end{observacion}
+
+\end{definicion}
+
+Notemos que los vectores soporte de $S$ asociados a $H$ son aquellos vectores de
+variables explicativas $\vect{x}_i \in \R^D$ de $S$ que cumplen lo siguiente:
+\[
+\begin{cases}
+\vect{w}\trans \vect{x}_i + b = 1,
+& \text{si } y_i = 1.\\[2mm]
+\vect{w}\trans \vect{x}_i + b = -1,
+& \text{si } y_i = -1.
+\end{cases}
+\]
+
+\Needspace{10\baselineskip}
+
+Por tanto, resulta sugerente considerar los hiperplanos
+\[
+H_1 = \left\{\vect{x} \in \R^D :
+\vect{w}\trans\vect{x} + b = 1\right\},
+\]
+\[
+H_{-1} = \left\{\vect{x} \in \R^D :
+\vect{w}\trans\vect{x} + b = -1\right\}.
+\]
+
+Ambos son paralelos entre sí y paralelos al hiperplano separador $H$.
+Los vectores soporte de clase positiva, si existen, pertenecen
+a $H_1$, mientras que los de clase negativa, si existen,
+pertenecen a $H_{-1}$. Además, por la normalización adoptada, todas las observaciones
+del conjunto de entrenamiento satisfacen
+
+\[
+y_i(\vect{w}\trans\vect{x}_i+b)\geq 1,
+\qquad i=1,\ldots,m.
+\]
+
+En consecuencia, ninguna observación del conjunto de
+entrenamiento se encuentra en la región abierta comprendida
+entre $H_1$ y $H_{-1}$. Estos dos hiperplanos delimitan,
+por tanto, una ``franja'' alrededor de $H$ que no contiene
+observaciones de $S$ en su interior (ver Figura \ref{fig:normalizacion_hiperplano}). Por otra parte, como $H$, $H_1$ y $H_{-1}$ son paralelos
+dos a dos, podemos calcular la distancia entre $H_1$ y
+$H_{-1}$ mediante la fórmula de la distancia de un punto
+a un hiperplano presentada anteriormente, obteniendo
+
+\[
+\begin{aligned}
+d(H_{-1},H_1)
+&=d(H_{-1},H)+d(H,H_1)\\[2mm]
+&=\frac{1}{\norm{\vect{w}}}
++\frac{1}{\norm{\vect{w}}}\\[2mm]
+&=\frac{2}{\norm{\vect{w}}}.
+\end{aligned}
+\]
+
+Recordando que, bajo la normalización considerada,
+el margen de $H$ con respecto a $S$ viene dado por
+\[
+\gamma(H,S)=\frac{1}{\norm{\vect{w}}},
+\]
+hemos llegado a que
+\[
+d(H_{-1},H_1)=2\gamma(H,S).
+\]
+
+Por tanto, en el problema de optimización, maximizar el margen de los hiperplanos separadores $H$
+con respecto a $S$, que era nuestra premisa inicial, equivale a maximizar la distancia
+entre los hiperplanos auxiliares $H_1$ y $H_{-1}$
+asociados a la representación normalizada de $H$. Así, hemos obtenido una interpretación geométrica de la maximización de la función objetivo: tratamos de hacer la franja anterior ``lo más grande posible'' bajo la restricción de que $H$ separe linealmente a $S$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]
+    {figuras/normalizacion_hiperplano_comparativa.pdf}
+
+\caption{Representación de un mismo hiperplano separador
+$H$ mediante dos pares de parámetros distintos, junto con
+los hiperplanos auxiliares $H_1$ y $H_{-1}$.
+A la izquierda, una representación no normalizada;
+a la derecha, su representación normalizada.
+La normalización no modifica $H$, pero sí la posición
+de los hiperplanos auxiliares. En este ejemplo,
+únicamente una observación de la clase positiva
+es un vector soporte.}
+
+    \label{fig:normalizacion_hiperplano}
+\end{figure}
+
+\section{Formulación del problema de optimización}
+
+De este modo, nuestro problema casi definitivo (nótese el cambio en la función objetivo) es
+
+\[
+\begin{aligned}
+\max_{\vect{w},b}\quad
+& \frac{2}{\norm{\vect{w}}}\\[2mm]
+\text{s.a.}\quad
+& y_i(\vect{w}\trans\vect{x}_i+b)\geq 1,
+\qquad  i= 1,\ldots,m
+\end{aligned}
+\]
+
+Notemos que maximizar esta función objetivo equivale a minimizar
+$\norm{\vect{w}}$, puesto que la función
+$t\mapsto \frac{1}{t}$ es estrictamente decreciente en
+$(0,+\infty)$, lo que, a su vez, equivale a minimizar
+$\frac{1}{2}\norm{\vect{w}}^2$, puesto que la función
+$t\mapsto \frac{1}{2}t^2$ es estrictamente creciente en
+$[0,+\infty)$. Utilizaremos esta última función objetivo por
+motivos que conoceremos en la sección siguiente.
+Así, obtenemos la siguiente formulación definitiva del problema:
+
+\[
+\boxed{
+\begin{aligned}
+\min_{\vect{w},b}\quad
+& \frac{1}{2}\norm{\vect{w}}^2\\[2mm]
+\text{s.a.}\quad
+& y_i(\vect{w}\trans\vect{x}_i+b)\geq 1,
+\qquad  i = 1,\ldots,m
+\end{aligned}
+}
+\]
